@@ -15,6 +15,7 @@ a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
 header{position:sticky;top:0;z-index:10;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:850;letter-spacing:-.04em;font-size:1.25rem}.brand span{color:var(--teal)}nav{display:flex;gap:20px;color:var(--muted);font-size:.9rem}nav a:hover{color:var(--teal)}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;padding:12px 18px;font-weight:750;background:var(--teal);color:white;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-2px);filter:brightness(.95)}.btn.secondary{background:white;color:var(--teal);border:1px solid var(--line)}
+.account-actions{display:flex;align-items:center;gap:9px}.auth-status{font-size:.78rem;color:var(--muted);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btn[hidden]{display:none}@media(max-width:900px){.account-actions{gap:6px}.auth-status{display:none}}
 .hero{padding:76px 0 62px;background:radial-gradient(circle at 85% 20%,#d9f0e9 0,transparent 32%),linear-gradient(130deg,#f8fbfa,#edf7f4)}
 .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:44px;align-items:center}.eyebrow{color:var(--teal);font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.76rem}.hero h1{font-size:clamp(2.5rem,6vw,4.6rem);line-height:1.04;letter-spacing:-.06em;margin:14px 0 20px;max-width:720px}.hero p{font-size:1.12rem;color:var(--muted);max-width:620px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.hero-card{background:white;border:1px solid var(--line);border-radius:22px;padding:25px;box-shadow:0 22px 55px #1a514012}.mini-top{display:flex;justify-content:space-between;color:var(--muted);font-size:.84rem}.progress{height:9px;background:#eaf0ee;border-radius:99px;overflow:hidden;margin:10px 0 20px}.progress i{display:block;width:68%;height:100%;background:var(--teal);border-radius:99px}.skillrow{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #edf1ef}.pill{font-size:.76rem;background:var(--mint);color:var(--teal);padding:5px 9px;border-radius:99px;font-weight:750}
 section{padding:66px 0}.section-head{max-width:690px;margin-bottom:30px}.section-head h2{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.04em;margin:8px 0}.section-head p{color:var(--muted)}
@@ -41,7 +42,7 @@ footer{padding:30px 0;color:var(--muted);font-size:.9rem;border-top:1px solid va
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#home">Skill<span>Path</span><small style="font-size:.68rem;color:#718087;font-weight:650;letter-spacing:0"> by IVUnionTech</small></a><button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav">☰</button><nav id="mainNav"><a href="#how">How it works</a><a href="#assessment">Skill check</a><a href="#paths">Learning paths</a><a href="#tools">Tools</a><a href="plans.html">Plans</a><a href="#about">About</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><a class="btn" href="plans.html">Upgrade</a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home">Skill<span>Path</span><small style="font-size:.68rem;color:#718087;font-weight:650;letter-spacing:0"> by IVUnionTech</small></a><button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav">☰</button><nav id="mainNav"><a href="#how">How it works</a><a href="#assessment">Skill check</a><a href="#paths">Learning paths</a><a href="#tools">Tools</a><a href="plans.html">Plans</a><a href="#about">About</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><div class="account-actions"><button class="btn secondary" id="googleSignIn" type="button">Sign in with Google</button><button class="btn secondary" id="googleSignOut" type="button" hidden>Sign out</button><span id="authStatus" class="auth-status" aria-live="polite"></span><a class="btn" href="plans.html">Plans</a></div></div></header>
 <main id="home">
 <section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">Learn with direction</div><h1>Build skills.<br><span style="color:var(--teal)">Know what’s next.</span></h1><p>A clearer learning path for robotics, electronics and electrical fundamentals. Discover what you know, spot what to practise, and choose your next step with confidence.</p><div class="actions"><a class="btn" href="#assessment">Start free skill check →</a><a class="btn secondary" href="#paths">Explore learning paths</a></div><p style="font-size:.84rem;margin-top:18px">Free learning guide • Beginner-friendly • Built for curious makers</p></div>
 <div class="hero-card"><div class="mini-top"><strong>Your learning snapshot</strong><span class="pill">Example</span></div><h3 style="margin:12px 0 2px">Electronics foundations</h3><div class="mini-top"><span>Sample progress</span><strong>68%</strong></div><div class="progress"><i></i></div><div class="skillrow"><span>Basic circuits</span><span class="pill">Confident</span></div><div class="skillrow"><span>Microcontrollers</span><span class="pill">Practising</span></div><div class="skillrow"><span>PCB design</span><span style="color:#a16a12;font-weight:750">Next focus</span></div><p style="font-size:.82rem;color:var(--muted);margin:16px 0 0">Illustrative example — your results come from your answers.</p></div></div></section>
@@ -76,6 +77,58 @@ footer{padding:30px 0;color:var(--muted);font-size:.9rem;border-top:1px solid va
 
 </main>
 <footer><div class="wrap foot"><div><strong>SkillPath</strong> by IVUnionTech · Learn with direction.</div><div><a href="#faq">FAQ</a> · <a href="#privacy">Privacy</a> · <a href="#contact">Contact</a> · <a href="mailto:twinsyncivtechnology92@gmail.com">Email us</a></div></div></footer>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDfZg1Gj7PZ419oRjZFSA-LtGEs1SgHc4I",
+  authDomain: "skillpath-a13d6.firebaseapp.com",
+  projectId: "skillpath-a13d6",
+  storageBucket: "skillpath-a13d6.firebasestorage.app",
+  messagingSenderId: "706515424769",
+  appId: "1:706515424769:web:0f3d4f041055f629539200"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const googleProvider = new firebase.auth.GoogleAuthProvider();
+googleProvider.setCustomParameters({prompt:"select_account"});
+const signInButton = document.getElementById("googleSignIn");
+const signOutButton = document.getElementById("googleSignOut");
+const authStatus = document.getElementById("authStatus");
+signInButton.addEventListener("click", async () => {
+  signInButton.disabled = true;
+  signInButton.textContent = "Signing in…";
+  try {
+    await auth.signInWithPopup(googleProvider);
+  } catch (error) {
+    console.error("Google sign-in error:", error);
+    authStatus.textContent = error.code === "auth/popup-blocked"
+      ? "Allow pop-ups and try again."
+      : "Sign-in failed. Please try again.";
+    alert("Google sign-in couldn't complete: " + (error.message || error.code));
+  } finally {
+    signInButton.disabled = false;
+    signInButton.textContent = "Sign in with Google";
+  }
+});
+signOutButton.addEventListener("click", async () => {
+  try { await auth.signOut(); }
+  catch (error) { console.error("Sign-out error:", error); }
+});
+auth.onAuthStateChanged(user => {
+  if (user) {
+    signInButton.hidden = true;
+    signOutButton.hidden = false;
+    authStatus.textContent = user.displayName || user.email || "Signed in";
+    authStatus.title = user.email || "";
+  } else {
+    signInButton.hidden = false;
+    signOutButton.hidden = true;
+    authStatus.textContent = "";
+    authStatus.removeAttribute("title");
+  }
+});
+</script>
 <script>
 const state={track:"Robotics",experience:"New",confidence:"Need basics"};
 const menuToggle=document.getElementById("menuToggle");
