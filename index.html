@@ -47,6 +47,7 @@ footer{padding:30px 0;color:var(--muted);font-size:.9rem;border-top:1px solid va
 <section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">Learn with direction</div><h1>Build skills.<br><span style="color:var(--teal)">Know what’s next.</span></h1><p>A clearer learning path for robotics, electronics and electrical fundamentals. Discover what you know, spot what to practise, and choose your next step with confidence.</p><div class="actions"><a class="btn" href="#assessment">Start free skill check →</a><a class="btn secondary" href="#paths">Explore learning paths</a></div><p style="font-size:.84rem;margin-top:18px">Free learning guide • Beginner-friendly • Built for curious makers</p></div>
 <div class="hero-card"><div class="mini-top"><strong>Your learning snapshot</strong><span class="pill">Example</span></div><h3 style="margin:12px 0 2px">Electronics foundations</h3><div class="mini-top"><span>Sample progress</span><strong>68%</strong></div><div class="progress"><i></i></div><div class="skillrow"><span>Basic circuits</span><span class="pill">Confident</span></div><div class="skillrow"><span>Microcontrollers</span><span class="pill">Practising</span></div><div class="skillrow"><span>PCB design</span><span style="color:#a16a12;font-weight:750">Next focus</span></div><p style="font-size:.82rem;color:var(--muted);margin:16px 0 0">Illustrative example — your results come from your answers.</p></div></div></section>
 
+<section id="dashboard" hidden style="padding:34px 0;background:#fff;border-bottom:1px solid var(--line)"><div class="wrap"><div class="card" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><img id="dashboardAvatar" class="profile-avatar" alt="Profile picture" style="width:64px;height:64px" hidden><div style="flex:1;min-width:180px"><div class="eyebrow">Your account</div><h2 id="welcomeName" style="margin:4px 0;font-size:1.5rem">Welcome to SkillPath</h2><p id="welcomeEmail" style="margin:0;color:var(--muted)">You are signed in.</p></div><span class="pill">Google account connected</span></div><div class="section-head" style="margin:22px 0 0"><h3 style="margin-bottom:5px">Your learning space</h3><p style="margin:0">Complete the free skill check to get a suggested learning direction. Results currently stay in this browser and are not synced between devices.</p></div><div id="savedSnapshot" class="notice" style="display:none"></div></div></section>
 <section class="visual-showcase" aria-label="SkillPath robotics artwork"><div class="wrap"><div class="section-head"><div class="eyebrow">A little imagination. A lot of innovation.</div><h2>Meet the spirit of making.</h2><p>Explore technology with curiosity, creativity and a friendly robot companion.</p></div><div class="visual-grid"><figure class="visual-card robot"><img src="https://cdn.pixabay.com/photo/2023/12/14/16/39/robot-8449206_1280.jpg" alt="Cute illustrated robot mascot with a friendly expression" loading="lazy"><figcaption class="visual-caption"><strong>Curiosity is our superpower.</strong><span>A friendly face for your next big idea.</span></figcaption></figure><figure class="visual-card"><img src="https://cdn.pixabay.com/photo/2024/10/02/11/05/robot-9090524_1280.png" alt="Futuristic robot standing in a technology workshop" loading="lazy"><figcaption class="visual-caption"><strong>Imagine. Learn. Build.</strong><span>Start with the fundamentals and keep experimenting safely.</span></figcaption></figure></div><p class="image-credit">Artwork: Pixabay contributors. Images are loaded from Pixabay and require an internet connection.</p></div></section>
 
 <section id="how"><div class="wrap"><div class="section-head"><div class="eyebrow">A simple process</div><h2>Stop guessing what to learn next.</h2><p>SkillPath turns your learning goals into manageable next steps.</p></div><div class="cards"><article class="card"><div class="icon">🧭</div><h3>1. Check your starting point</h3><p>Choose a learning area and answer a few questions about your experience.</p></article><article class="card"><div class="icon">🔎</div><h3>2. Find your focus areas</h3><p>See suggested strengths and topics worth practising next, with clear reasons.</p></article><article class="card"><div class="icon">🛠️</div><h3>3. Follow a learning path</h3><p>Explore beginner projects, useful software and a sensible order for learning.</p></article></div></div></section>
@@ -122,11 +123,27 @@ auth.onAuthStateChanged(user => {
     signOutButton.hidden = false;
     authStatus.textContent = user.displayName || user.email || "Signed in";
     authStatus.title = user.email || "";
+    const photo = user.photoURL || "";
+    [document.getElementById("profileAvatar"), document.getElementById("dashboardAvatar")].forEach(img => {
+      if (photo) { img.src = photo; img.hidden = false; } else { img.hidden = true; img.removeAttribute("src"); }
+    });
+    document.getElementById("welcomeName").textContent = "Welcome, " + (user.displayName || "SkillPath learner") + "!";
+    document.getElementById("welcomeEmail").textContent = user.email || "Google account connected";
+    document.getElementById("dashboard").hidden = false;
+    const saved = localStorage.getItem("skillpathLastSnapshot");
+    const snapshot = document.getElementById("savedSnapshot");
+    if (saved) {
+      try { const data = JSON.parse(saved); snapshot.textContent = "Last skill check: " + data.track + " · Suggested level: " + data.level + ". Saved on this device."; snapshot.style.display = "block"; }
+      catch (_) { snapshot.style.display = "none"; }
+    }
   } else {
     signInButton.hidden = false;
     signOutButton.hidden = true;
     authStatus.textContent = "";
     authStatus.removeAttribute("title");
+    document.getElementById("profileAvatar").hidden = true;
+    document.getElementById("dashboardAvatar").hidden = true;
+    document.getElementById("dashboard").hidden = true;
   }
 });
 </script>
