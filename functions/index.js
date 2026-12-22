@@ -2,6 +2,7 @@ const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https")
 const { defineSecret } = require("firebase-functions/params");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { getAuth } = require("firebase-admin/auth");
 const crypto = require("node:crypto");
 
 initializeApp();
@@ -56,7 +57,7 @@ exports.createPayHereCheckout = onCall(
     }
 
     const uid = request.auth.uid;
-    const userRecord = await require("../node_modules/firebase-admin/auth").getAuth().getUser(uid);
+    const userRecord = await getAuth().getUser(uid);
     const email = userRecord.email;
     if (!email) throw new HttpsError("failed-precondition", "Your account needs a verified email address.");
 
@@ -122,6 +123,9 @@ exports.payhereNotify = onRequest(
         const orderSnap = await tx.get(orderRef);
         if (!orderSnap.exists) throw new Error("Unknown order");
         const order = orderSnap.data();
+
+        // Ignore duplicate callbacks after an order has already been finalized.
+        if (order.status === "paid") return;
 
         if (String(body.payhere_amount) !== order.amount ||
             String(body.payhere_currency) !== order.currency) {
