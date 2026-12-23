@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Practical beginner robotics projects with wiring, code, testing and safety guidance."><meta name="theme-color" content="#087f78"><title>Robotics Projects — SkillPath</title>
+<style>
+:root{--ink:#17252b;--muted:#607278;--teal:#087f78;--mint:#e7f5f1;--line:#dce7e4;--paper:#f6faf8;--white:#fff;--gold:#fff4d9}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(1080px,92%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}nav{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:850;font-size:1.2rem;text-decoration:none;color:var(--ink)}.brand span{color:var(--teal)}a{color:var(--teal)}.hero{padding:46px 0 34px;background:linear-gradient(130deg,#e8f5f1,#f7faf9)}.eyebrow{color:var(--teal);font-size:.76rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.04em;margin:10px 0}.hero p{max-width:720px;color:#50636a}.btn{display:inline-block;background:var(--teal);color:white;text-decoration:none;padding:10px 15px;border-radius:9px;font-weight:750}.btn.alt{background:#eaf3f0;color:#17534e}main{padding:30px 0 65px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}.card h2{margin:0 0 8px;font-size:1.55rem}.muted{color:var(--muted)}.callout{padding:13px 16px;border-left:4px solid var(--teal);background:var(--mint);border-radius:8px;margin:16px 0}.warning{background:var(--gold);border-left-color:#d49a27}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f2f7f5}code,pre{font-family:Consolas,ui-monospace,monospace}pre{white-space:pre;overflow:auto;background:#17252b;color:#eef8f4;padding:18px;border-radius:12px;font-size:.88rem;line-height:1.55}.steps li{margin:8px 0}.quiz-q{font-weight:750;margin-top:16px}.choice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px;margin:6px 0;cursor:pointer}.choice.selected{background:var(--mint);border-color:var(--teal)}.feedback{font-weight:700;margin-top:12px}footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.88rem}@media(max-width:650px){.card{padding:16px}th,td{padding:8px}}
+</style></head><body>
+<header><div class="wrap"><nav><a class="brand" href="index.html">Skill<span>Path</span></a><div><a href="learn.html">Learning Centre</a> · <a href="plans.html">Plans</a></div></nav></div></header>
+<section class="hero"><div class="wrap"><div class="eyebrow">SkillPath · Practical Robotics</div><h1>Build your first<br><span style="color:var(--teal)">Wi-Fi rover.</span></h1><p>A beginner project using an ESP32-WROOM DevKit V1 and an L298N motor driver. Your phone connects directly to the rover's Wi-Fi access point—no home router or internet connection required.</p><a class="btn" href="#build">Start the project</a> <a class="btn alt" href="learn.html">Back to lessons</a></div></section>
+<main class="wrap">
+<section class="card"><h2>Project overview</h2><p>The ESP32 hosts a small control webpage. When you press a direction button, the browser sends a local request and the ESP32 controls the motor driver.</p><p><b>Learning goals:</b> GPIO outputs, motor-driver direction control, PWM speed control, Wi-Fi access points, HTTP requests and systematic testing.</p><div class="callout warning"><b>Adult supervision required:</b> This is a low-voltage educational build, but motors and rechargeable batteries can still cause overheating, short circuits or unexpected movement. Ask a knowledgeable adult to check the wiring and power source before connecting a battery. Keep the wheels off the table during the first motor test.</div></section>
+<section class="card" id="build"><h2>1. Parts checklist</h2><ul><li>ESP32-WROOM DevKit V1 (30-pin)</li><li>L298N dual H-bridge motor driver</li><li>Two small DC gear motors and a stable chassis</li><li>Motor power source matched to the motors and L298N board ratings</li><li>USB data cable to power/program the ESP32 during initial tests</li><li>Jumper wires and a phone with a Wi-Fi browser</li></ul><div class="callout warning"><b>Do not use the 43.2V battery pack for this beginner rover.</b> Never connect a battery pack until an adult has verified its voltage, protection and compatibility with the motor driver and motors. Do not assume the L298N's “12V” terminal is a regulated 12V output.</div></section>
+<section class="card"><h2>2. Wiring table</h2><p>Disconnect all power before wiring. Remove the ENA and ENB enable jumpers from the L298N so the ESP32 can control motor speed with PWM. Board layouts vary; identify terminals by their printed labels.</p><div class="table-wrap"><table><thead><tr><th>ESP32 pin</th><th>L298N connection</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>GPIO 25</td><td>ENA</td><td>Left motor speed (PWM)</td></tr><tr><td>GPIO 26</td><td>IN1</td><td>Left motor direction</td></tr><tr><td>GPIO 27</td><td>IN2</td><td>Left motor direction</td></tr><tr><td>GPIO 32</td><td>IN3</td><td>Right motor direction</td></tr><tr><td>GPIO 33</td><td>IN4</td><td>Right motor direction</td></tr><tr><td>GPIO 14</td><td>ENB</td><td>Right motor speed (PWM)</td></tr><tr><td>GND</td><td>GND</td><td>Common signal ground</td></tr><tr><td>—</td><td>OUT1 and OUT2</td><td>Left motor terminals</td></tr><tr><td>—</td><td>OUT3 and OUT4</td><td>Right motor terminals</td></tr><tr><td>—</td><td>Motor supply + and GND</td><td>Use only an adult-verified supply compatible with the motor and driver ratings</td></tr>
+</tbody></table></div><div class="callout"><b>Power arrangement for first tests:</b> Power the ESP32 from the computer's USB port. Power the motors from a separate, correctly rated motor supply. Join the ESP32 GND and L298N GND. Do not connect the motor supply positive terminal to the ESP32 3V3 or 5V pin. Never feed 5V logic into ESP32 GPIO.</div><p>Connect the motors only after the adult supervising the build has checked polarity, motor voltage/current ratings, driver cooling and wiring. The L298N has a noticeable voltage drop and can become hot under load.</p></section>
+<section class="card"><h2>3. Complete Arduino IDE code</h2><p>Target: ESP32-WROOM DevKit V1 · Arduino IDE · Espressif ESP32 Arduino Core 3.x. The code uses the Core 3.x pin-based <code>analogWrite()</code> and <code>analogWriteFrequency()</code> APIs.</p><p>For a private workshop prototype, change the access-point password before use. This local control page is not encrypted and should not be exposed to the internet.</p><pre><code>#include &lt;WiFi.h&gt;
+
+const char* AP_SSID = "SkillPath_Rover";
+const char* AP_PASSWORD = "RoverLearn26"; // 8+ characters
+
+WiFiServer server(80);
+
+constexpr int ENA = 25;
+constexpr int IN1 = 26;
+constexpr int IN2 = 27;
+constexpr int IN3 = 32;
+constexpr int IN4 = 33;
+constexpr int ENB = 14;
+
+constexpr int MOTOR_SPEED = 170; // 0-255; start slowly
+constexpr int PWM_FREQUENCY = 20000;
+
+void stopMotors() {
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
+
+void drive(int leftA, int leftB, int rightA, int rightB) {
+  digitalWrite(IN1, leftA);
+  digitalWrite(IN2, leftB);
+  digitalWrite(IN3, rightA);
+  digitalWrite(IN4, rightB);
+  analogWrite(ENA, MOTOR_SPEED);
+  analogWrite(ENB, MOTOR_SPEED);
+}
+
+void moveForward() { drive(HIGH, LOW, HIGH, LOW); }
+void moveReverse() { drive(LOW, HIGH, LOW, HIGH); }
+void turnLeft()    { drive(LOW, HIGH, HIGH, LOW); }
+void turnRight()   { drive(HIGH, LOW, LOW, HIGH); }
+
+void sendPage(WiFiClient& client) {
+  client.println("HTTP/1.1 200 OK");
+  client.println("Content-Type: text/html; charset=utf-8");
+  client.println("Cache-Control: no-store");
+  client.println("Connection: close");
+  client.println();
+  client.println(R"rawliteral(
+&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+&lt;title&gt;SkillPath Rover&lt;/title&gt;
+&lt;style&gt;
+body{font-family:Arial;text-align:center;background:#f2f7f5;margin:0;padding:24px}
+h1{color:#174b46}.grid{display:grid;grid-template-columns:repeat(3, minmax(75px,110px));gap:12px;justify-content:center}
+button{padding:18px 8px;border:0;border-radius:12px;background:#087f78;color:white;font-size:16px;font-weight:bold}
+.stop{background:#c73535}.empty{visibility:hidden}
+p{color:#52656a}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;h1&gt;SkillPath Rover&lt;/h1&gt;&lt;p&gt;Tap a button to move. Press STOP before picking up the rover.&lt;/p&gt;
+&lt;div class="grid"&gt;
+&lt;span class="empty"&gt;&lt;/span&gt;&lt;button onclick="go('F')"&gt;FORWARD&lt;/button&gt;&lt;span class="empty"&gt;&lt;/span&gt;
+&lt;button onclick="go('L')"&gt;LEFT&lt;/button&gt;&lt;button class="stop" onclick="go('S')"&gt;STOP&lt;/button&gt;&lt;button onclick="go('R')"&gt;RIGHT&lt;/button&gt;
+&lt;span class="empty"&gt;&lt;/span&gt;&lt;button onclick="go('B')"&gt;REVERSE&lt;/button&gt;&lt;span class="empty"&gt;&lt;/span&gt;
+&lt;/div&gt;
+&lt;script&gt;function go(c){fetch('/'+c).catch(()=>{});}&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+)rawliteral");
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  analogWriteFrequency(ENA, PWM_FREQUENCY);
+  analogWriteFrequency(ENB, PWM_FREQUENCY);
+  stopMotors();
+
+  WiFi.mode(WIFI_AP);
+  if (!WiFi.softAP(AP_SSID, AP_PASSWORD)) {
+    Serial.println("Access point start failed.");
+    while (true) { stopMotors(); delay(1000); }
+  }
+
+  Serial.print("Connect to Wi-Fi: ");
+  Serial.println(AP_SSID);
+  Serial.print("Open this address: http://");
+  Serial.println(WiFi.softAPIP());
+
+  server.begin();
+}
+
+void loop() {
+  WiFiClient client = server.available();
+  if (!client) return;
+
+  client.setTimeout(700);
+  String requestLine = client.readStringUntil('\n');
+  requestLine.trim();
+
+  // Stop the motors if a request is malformed or not a known command.
+  if (requestLine.startsWith("GET /F ")) moveForward();
+  else if (requestLine.startsWith("GET /B ")) moveReverse();
+  else if (requestLine.startsWith("GET /L ")) turnLeft();
+  else if (requestLine.startsWith("GET /R ")) turnRight();
+  else if (requestLine.startsWith("GET /S ")) stopMotors();
+  else stopMotors();
+
+  // Read and discard the remaining HTTP headers.
+  while (client.connected()) {
+    String header = client.readStringUntil('\n');
+    if (header.length() == 0 || header == "\r") break;
+  }
+
+  sendPage(client);
+  delay(1);
+  client.stop();
+}</code></pre><div class="callout warning"><b>Important operating limitation:</b> This first teaching version keeps the last motor command active until another command arrives. Always use STOP before lifting or approaching the rover, and switch off motor power after testing. Do not leave it running unattended.</div></section>
+<section class="card"><h2>4. Upload and test</h2><ol class="steps"><li>Keep motor power disconnected. Connect the ESP32 to the computer with a data USB cable.</li><li>In Arduino IDE, select <b>ESP32 Dev Module</b>, the correct serial port and an installed ESP32 Arduino Core 3.x board package.</li><li>Paste the complete sketch, compile and upload. Open Serial Monitor at <b>115200 baud</b>.</li><li>Find the printed Wi-Fi name and IP address. The usual ESP32 soft-AP address is <code>192.168.4.1</code>; use the address actually printed by your board.</li><li>Connect your phone to <b>SkillPath_Rover</b> with the password shown in the sketch. If the phone says “No internet”, stay connected to this local network.</li><li>Open the printed IP address in the phone browser. With motor power still disconnected, check that the page loads.</li><li>Ask an adult to re-check the complete circuit and supply ratings. Raise the wheels clear of the surface, then connect the verified motor supply and test briefly at low speed.</li><li>If one wheel turns the wrong way, switch off all power and swap that motor's two output wires. If a motor or driver becomes hot, disconnect power and investigate with adult help.</li></ol></section>
+<section class="card"><h2>5. Troubleshooting</h2><ul><li><b>Wi-Fi network missing:</b> check Serial Monitor for “Access point start failed”, reset the ESP32 and confirm the phone is close by.</li><li><b>Webpage does not load:</b> confirm the phone stayed connected to the rover network and enter the IP printed in Serial Monitor, including <code>http://</code>.</li><li><b>ESP32 resets when motors start:</b> disconnect motor power. The motor supply may be unsuitable or noisy; have an adult check the supply, wiring and grounding. Do not solve this by connecting motor power to the ESP32.</li><li><b>Motors do not move:</b> verify ENA/ENB jumpers were removed, GPIO mapping matches the table, grounds are common, and the motor supply is correctly rated.</li><li><b>Direction is reversed:</b> power off before swapping the two leads for that motor.</li></ul></section>
+<section class="card"><h2>6. Knowledge check</h2><div id="quiz"></div><button class="btn" id="check">Check my answers</button><p class="feedback" id="result" aria-live="polite"></p></section>
+<section class="card"><h2>What you should be able to explain</h2><ul><li>Why the ESP32 and motor driver need a common ground.</li><li>Why motors use a driver instead of being powered from GPIO pins.</li><li>How an ESP32 access point lets a phone connect without a router.</li><li>How HTTP requests map to motor actions.</li><li>Why safe power selection and testing with wheels raised matter.</li></ul><p><a class="btn alt" href="learn.html">Return to Learning Centre</a></p></section>
+</main><footer><div class="wrap">SkillPath by IVUnionTech · Low-voltage educational learning. Battery and moving-robot tests require knowledgeable adult supervision.</div></footer>
+<script>
+const questions=[
+["Why connect ESP32 GND to L298N GND?",["To provide a common signal reference","To charge the phone","To increase motor voltage"],0],
+["What is the purpose of ENA and ENB in this project?",["They set motor speed using PWM","They are Wi-Fi antennas","They measure battery capacity"],0],
+["Where should the motors get their power?",["From an appropriately rated motor supply through the driver","Directly from an ESP32 GPIO","From the ESP32 3V3 pin"],0],
+["What should you do before touching or lifting the rover?",["Press STOP and switch off motor power","Press FORWARD","Disconnect the Wi-Fi only"],0],
+["Why can the phone connect without a router?",["The ESP32 creates its own Wi-Fi access point","The rover uses mobile data","The browser supplies Wi-Fi"],0]
+];
+const quiz=document.getElementById("quiz");questions.forEach((q,i)=>{const section=document.createElement("div");section.innerHTML='<p class="quiz-q">'+(i+1)+'. '+q[0]+'</p>';q[1].forEach((a,j)=>{const b=document.createElement("button");b.className="choice";b.type="button";b.textContent=a;b.onclick=()=>{section.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");section.dataset.answer=j};section.appendChild(b)});quiz.appendChild(section)});document.getElementById("check").onclick=()=>{let score=0,answered=0;[...quiz.children].forEach((s,i)=>{if(s.dataset.answer!==undefined){answered++;if(Number(s.dataset.answer)===questions[i][2])score++}});document.getElementById("result").textContent=answered!==questions.length?"Answer all five questions first.":'Score: '+score+'/5. '+(score>=4?'Excellent — project knowledge check passed!':'Review the safety and wiring sections, then try again.')};
+</script></body></html>
