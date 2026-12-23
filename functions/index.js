@@ -78,7 +78,7 @@ exports.createPayHereCheckout = onCall(
     // Customer fields are returned for the browser to complete the hosted checkout form.
     // The merchant secret is never returned to the client.
     const displayName = userRecord.displayName || "SkillPath Learner";
-    const parts = displayName.trim().split(/\\s+/);
+    const parts = displayName.trim().split(/\s+/);
     return {
       actionUrl: "https://sandbox.payhere.lk/pay/checkout",
       fields: {
