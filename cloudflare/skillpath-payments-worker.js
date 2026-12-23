@@ -122,6 +122,19 @@ async function fsPatch(env, collection, id, values, updateTime) {
     method: "PATCH", body: JSON.stringify({ fields: fsFields(values) })
   });
 }
+async function fsUpsert(env, collection, id, values) {
+  const existing = await fsGet(env, collection, id);
+  if (!existing) {
+    try { return await fsCreate(env, collection, id, values); }
+    catch (e) {
+      if (e.status !== 409 && e.status !== 412) throw e;
+      const raced = await fsGet(env, collection, id);
+      if (!raced) throw e;
+      return fsPatch(env, collection, id, values, raced.updateTime);
+    }
+  }
+  return fsPatch(env, collection, id, values, existing.updateTime);
+}
 async function verifyFirebaseUser(env, idToken) {
   if (!idToken) throw new Error("Sign in with Google first.");
   const response = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(env.FIREBASE_API_KEY), {
@@ -222,7 +235,14 @@ async function notify(request, env) {
   if (String(p.payhere_currency) !== CURRENCY || !Number.isFinite(amount) || Math.abs(amount - Number(order.amount)) > 0.001) {
     return new Response("Order amount or currency mismatch", {status:400});
   }
-  if (order.status === "paid") return new Response("Already processed", {status:200});
+  if (order.status === "paid") {
+    await fsUpsert(env, "subscriptions", String(order.uid), {
+      plan: String(order.plan), status: "active", amount: Number(order.amount),
+      currency: CURRENCY, paymentOrderId: orderId, paymentId: String(order.paymentId || p.payment_id || ""),
+      updatedAt: new Date().toISOString(), renewal: "manual"
+    });
+    return new Response("Already processed", {status:200});
+  }
   const statusCode = String(p.status_code);
   const nextStatus = statusCode === "2" ? "paid" : statusCode === "0" ? "pending" : statusCode === "-3" ? "chargeback" : "failed";
   const paymentId = String(p.payment_id || "");
@@ -236,7 +256,7 @@ async function notify(request, env) {
     throw e;
   }
   if (nextStatus === "paid") {
-    await fsPatch(env, "subscriptions", String(order.uid), {
+    await fsUpsert(env, "subscriptions", String(order.uid), {
       plan: String(order.plan), status: "active", amount: Number(order.amount),
       currency: CURRENCY, paymentOrderId: orderId, paymentId,
       updatedAt: new Date().toISOString(), renewal: "manual"
