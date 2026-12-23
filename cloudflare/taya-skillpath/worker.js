@@ -118,6 +118,16 @@ export default {
     if (history.some(item => !item || !["user", "model"].includes(item.role) || typeof item.text !== "string" || item.text.length > 4000)) {
       return json({ error: "Conversation history is invalid." }, 400);
     }
+    const learningContext = body.learningContext && typeof body.learningContext === "object" ? body.learningContext : null;
+    const contextFields = learningContext
+      ? ["course", "lesson", "courseDescription"].map(key => typeof learningContext[key] === "string" ? learningContext[key].slice(0, 300) : "")
+      : [];
+    const contextInstruction = contextFields.some(Boolean)
+      ? "\n\nCurrent SkillPath lesson context (use only when relevant):\n" +
+        "Course: " + contextFields[0] + "\nLesson: " + contextFields[1] +
+        "\nCourse overview: " + contextFields[2] +
+        "\nConnect explanations to this lesson when helpful; do not assume the learner has completed it."
+      : "";
     const contents = [
       ...history.map(item => ({ role: item.role, parts: [{ text: item.text }] })),
       { role: "user", parts: [{ text: body.message.trim() }] }
@@ -127,7 +137,7 @@ export default {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION + contextInstruction }] },
           contents,
           generationConfig: { maxOutputTokens: 1200 },
           safetySettings: [
