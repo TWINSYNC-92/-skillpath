@@ -1,4 +1,4 @@
-name: Deploy SkillPath to GitHub Pages
+name: Validate SkillPath website and backend
 on:
   push:
     branches: [main]
