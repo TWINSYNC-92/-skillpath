@@ -28,8 +28,9 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import re, subprocess, sys
+
           pages = sorted(Path(".").glob("*.html"))
-          checked = 0\n          page_count = 0
+          checked = 0
           for page in pages:
               source = page.read_text(encoding="utf-8")
               scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script\s*>", source, re.IGNORECASE)
@@ -45,5 +46,9 @@ jobs:
                       print(result.stderr)
                       sys.exit(result.returncode)
                   checked += 1
-          if checked == 0 or page_count == 0:\n              print("No inline JavaScript blocks or HTML pages were checked.")\n              sys.exit(1)\n          print(f"Validated {checked} inline JavaScript blocks across {page_count} pages.")
+
+          if not pages or not checked:
+              print("No HTML pages or inline JavaScript blocks were checked.")
+              sys.exit(1)
+          print(f"Validated {checked} inline JavaScript blocks across {len(pages)} pages.")
           PY
