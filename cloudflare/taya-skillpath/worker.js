@@ -114,7 +114,15 @@ export default {
     if (typeof body.message !== "string" || !body.message.trim() || body.message.length > MAX_MESSAGE_LENGTH) {
       return json({ error: "Enter a message up to 8,000 characters." }, 400);
     }
-    const contents = [{ role: "user", parts: [{ text: SYSTEM_INSTRUCTION + "\n\nLearner question: " + body.message.trim() }] }];
+    const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
+    if (history.some(item => !item || !["user", "model"].includes(item.role) || typeof item.text !== "string" || item.text.length > 4000)) {
+      return json({ error: "Conversation history is invalid." }, 400);
+    }
+    const contents = [
+      { role: "user", parts: [{ text: SYSTEM_INSTRUCTION + "\n\nContinue as the SkillPath tutor. Use the conversation context below when relevant." }] },
+      ...history.map(item => ({ role: item.role, parts: [{ text: item.text }] })),
+      { role: "user", parts: [{ text: body.message.trim() }] }
+    ];
     try {
       const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
         method: "POST",
