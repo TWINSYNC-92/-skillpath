@@ -38,6 +38,7 @@ auth.onAuthStateChanged(async user=>{
  note.textContent="Loading your account progress…";
  try{
   const snap=await db.collection("learningProfiles").doc(user.uid).get();
+  if(auth.currentUser?.uid!==user.uid)return;
   const remote=snap.exists?(snap.data().progress||{}):{};
   const merged=Object.fromEntries([...new Set([...Object.keys(remote),...Object.keys(local)])].map(k=>[k,remote[k]===true||local[k]===true]));
   localStorage.setItem(progressKey,JSON.stringify(merged));
@@ -51,6 +52,7 @@ auth.onAuthStateChanged(async user=>{
   }
  }catch(error){
   console.error(error);
+  if(auth.currentUser?.uid!==user.uid)return;
   renderProgress(local," on this device");
   note.textContent="Cloud progress could not be loaded. This account's local progress is still shown.";
  }
