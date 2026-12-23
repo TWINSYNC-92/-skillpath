@@ -34,6 +34,12 @@ jobs:
               assert "<html" in text.lower() and "</html>" in text.lower(), f"Invalid HTML shell: {name}"
           print("Required SkillPath pages passed basic file checks.")
           PY
+      - name: Validate isolated TAYA Worker JavaScript
+        run: |
+          node --check --input-type=module < cloudflare/taya-skillpath/worker.js
+          test -f cloudflare/taya-skillpath/wrangler.jsonc
+          test -f cloudflare/taya-skillpath/README.md
+          echo "TAYA-SkillPath source passed Node syntax validation."
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
