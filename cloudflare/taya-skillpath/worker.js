@@ -119,7 +119,6 @@ export default {
       return json({ error: "Conversation history is invalid." }, 400);
     }
     const contents = [
-      { role: "user", parts: [{ text: SYSTEM_INSTRUCTION + "\n\nContinue as the SkillPath tutor. Use the conversation context below when relevant." }] },
       ...history.map(item => ({ role: item.role, parts: [{ text: item.text }] })),
       { role: "user", parts: [{ text: body.message.trim() }] }
     ];
@@ -128,6 +127,7 @@ export default {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
           contents,
           generationConfig: { temperature: 0.6, maxOutputTokens: 1200 },
           safetySettings: [
