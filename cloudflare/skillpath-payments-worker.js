@@ -187,13 +187,19 @@ function payhereHash(merchantId, orderId, amount, currency, statusCode, secret) 
 async function checkout(request, env, origin) {
   const body = await request.json();
   const user = await verifyFirebaseUser(env, body.idToken);
-  const plan = String(body.plan || "").toLowerCase();
-  if (!(plan in PRICES)) return json({ error: "Choose a valid paid plan." }, 400, origin);
-  const customer = body.customer || {};
-  const email = user.email || customer.email || "";
-  const required = ["first_name","last_name","phone","address","city","country"];
-  for (const key of required) if (!String(customer[key] || "").trim()) return json({ error: "Please provide your " + key.replace("_"," ") + "." }, 400, origin);
+  const plan = typeof body.plan === "string" ? body.plan.toLowerCase() : "";
+  if (!Object.prototype.hasOwnProperty.call(PRICES, plan)) return json({ error: "Choose a valid paid plan." }, 400, origin);
+  const customer = body.customer && typeof body.customer === "object" && !Array.isArray(body.customer) ? body.customer : {};
+  const email = typeof user.email === "string" ? user.email.trim() : "";
   if (!email) return json({ error: "Your Google account needs an email address." }, 400, origin);
+  const fieldLimits = { first_name: 80, last_name: 80, phone: 30, address: 200, city: 80, country: 80 };
+  const details = {};
+  for (const [key, limit] of Object.entries(fieldLimits)) {
+    const value = typeof customer[key] === "string" ? customer[key].trim() : "";
+    if (!value) return json({ error: "Please provide your " + key.replace("_"," ") + "." }, 400, origin);
+    if (value.length > limit) return json({ error: "The " + key.replace("_"," ") + " field is too long." }, 400, origin);
+    details[key] = value;
+  }
   const orderId = "SP-" + crypto.randomUUID();
   const amount = PRICES[plan].toFixed(2);
   const merchantId = env.PAYHERE_MERCHANT_ID;
@@ -211,9 +217,9 @@ async function checkout(request, env, origin) {
       merchant_id: merchantId, return_url: base + "payment-return.html",
       cancel_url: base + "payment-cancel.html",
       notify_url: "https://" + new URL(request.url).host + "/api/payhere/notify",
-      first_name: String(customer.first_name).trim(), last_name: String(customer.last_name).trim(),
-      email, phone: String(customer.phone).trim(), address: String(customer.address).trim(),
-      city: String(customer.city).trim(), country: String(customer.country).trim(),
+      first_name: details.first_name, last_name: details.last_name,
+      email, phone: details.phone, address: details.address,
+      city: details.city, country: details.country,
       order_id: orderId, items: "SkillPath " + plan.toUpperCase() + " monthly subscription",
       currency: CURRENCY, amount, hash, custom_1: user.localId, custom_2: plan
     }
@@ -279,7 +285,7 @@ export default {
     }
     if (origin && origin !== ALLOWED_ORIGIN && url.pathname !== "/api/payhere/notify") return json({error:"Origin not allowed"},403);
     try {
-      if (url.pathname === "/health" && request.method === "GET") return json({ok:true,service:"SkillPath payments",mode:"sandbox"},200,origin);
+      if (url.pathname === "/health" && request.method === "GET") return json({ok:true,service:"SkillPath payments",mode:"sandbox",configuration:{merchant:Boolean(env.PAYHERE_MERCHANT_ID && env.PAYHERE_MERCHANT_SECRET),firebase:Boolean(env.FIREBASE_PROJECT_ID && env.FIREBASE_API_KEY),serviceAccount:Boolean(env.GOOGLE_SERVICE_ACCOUNT_EMAIL && env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY)}},200,origin);
       if (url.pathname === "/api/checkout" && request.method === "POST") return await checkout(request,env,origin);
       if (url.pathname === "/api/payhere/notify" && request.method === "POST") return await notify(request,env);
       return json({error:"Not found"},404,origin);
