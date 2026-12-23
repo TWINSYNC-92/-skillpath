@@ -27,7 +27,7 @@
     <label>Address <input name="address" autocomplete="street-address" required></label>
     <label>City <input name="city" autocomplete="address-level2" required></label>
     <label>Country <input name="country" autocomplete="country-name" value="Sri Lanka" required></label>
-    <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input id="guardianApproval" type="checkbox" required style="width:auto;margin-top:5px">My parent or guardian is supervising this Sandbox test and has approved the contact details entered.</label>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input id="guardianApproval" type="checkbox" required style="width:auto;margin-top:5px">I confirm that a parent or guardian has approved this sandbox test and the billing details.</label>
     <button class="btn" id="startCheckout" type="submit">Continue to PayHere Sandbox</button>
     <button class="btn secondary" id="closeCheckout" type="button" style="margin-top:10px">Cancel</button>
   </form>
@@ -46,7 +46,6 @@
 <div class="note"><strong>Honest launch note:</strong> SkillPath is an early demo. Pro and Max checkout buttons currently open PayHere Sandbox for supervised technical testing only. No real payments, paid subscriptions, automatic renewals or live upgrades are available. Prices and features remain proposed until the service is ready and guardian-managed merchant arrangements are approved. AI features are not active yet.</div></section>
 <section class="bottom wrap"><h2>Ready to start learning?</h2><p>Try the current free skill check and discover a useful next step.</p><a class="btn" href="index.html#assessment">Start free skill check →</a></section></main>
 <footer><div class="wrap">SkillPath by IVUnionTech · Learn with direction. · <a href="return-policy.html">Return &amp; Refund Policy</a> · <a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a> · <a href="index.html#contact">Contact</a> · <a href="mailto:twinsyncivtechnology92@gmail.com">Email us</a></div></footer>
-
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
@@ -75,7 +74,7 @@
         "Test " + selectedPlan.toUpperCase() + " checkout — LKR " + (selectedPlan === "pro" ? "350" : "750");
       section.hidden = false;
       status.textContent = auth.currentUser
-        ? "Signed in as " + (auth.currentUser.email || "Google account") + ". Complete the guardian-approved contact details."
+        ? "Signed in as " + (auth.currentUser.email || "Google account") + ". Complete the approved billing contact details."
         : "You will be asked to sign in with Google before continuing.";
       section.scrollIntoView({behavior:"smooth", block:"start"});
     });
@@ -91,7 +90,7 @@
     event.preventDefault();
     if (!selectedPlan) return;
     if (!document.getElementById("guardianApproval").checked) {
-      status.textContent = "A parent or guardian must supervise and approve this Sandbox test.";
+      status.textContent = "Parent or guardian approval is required before this Sandbox test can continue.";
       return;
     }
     submit.disabled = true;
@@ -134,5 +133,4 @@
   });
 })();
 </script>
-
 </body></html>
