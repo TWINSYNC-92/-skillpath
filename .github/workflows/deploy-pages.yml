@@ -1,0 +1,43 @@
+name: Deploy SkillPath to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Validate required site files
+        run: |
+          test -f index.html
+          test -f learn.html
+          test -f dashboard.html
+          test -f plans.html
+          python - <<'PY'
+          from pathlib import Path
+          for name in ["index.html", "learn.html", "dashboard.html", "plans.html", "privacy-policy.html", "terms.html", "return-policy.html"]:
+              text = Path(name).read_text(encoding="utf-8")
+              assert "<html" in text.lower() and "</html>" in text.lower(), f"Invalid HTML shell: {name}"
+          print("Required SkillPath pages passed basic file checks.")
+          PY
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
