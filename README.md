@@ -24,7 +24,7 @@ The repository includes a GitHub Actions workflow at `.github/workflows/deploy-p
 - Firebase web-app configuration is public configuration; never place service-account private keys or merchant secrets in client-side files.
 - Cloudflare Worker secrets must remain configured as encrypted Worker secrets.
 - Firestore rules should deny client access to payment records; payment state must be changed only by trusted server-side code.
-- Electrical content is educational and low-voltage focused. Household mains and safety-critical work require qualified adult/professional supervision.
+- Electrical content is educational and low-voltage focused. Household mains, energized equipment and safety-critical work require qualified personnel, approved procedures and compliance with applicable standards.
 
 ## Contact
 twinsyncivtechnology92@gmail.com
