@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "taya-skillpath",
+  "name": "black-sun-33dctaya-skillpath",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
