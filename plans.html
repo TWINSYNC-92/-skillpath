@@ -13,8 +13,24 @@
 <main><section class="intro wrap"><div class="eyebrow">Membership plans</div><h1>Choose how you want to grow.</h1><p>Start with the free learning guide, then explore the extra support planned for Pro and Max. Every plan is designed to help learners build skills with direction.</p></section>
 <section class="wrap cards">
 <article class="card"><span class="badge">Start here</span><h2>Free</h2><div class="price">LKR 0 <small>/ forever</small></div><p>For curious learners beginning their technology journey.</p><ul><li>Starter skill assessment</li><li>Basic skill-gap suggestions</li><li>Beginner learning roadmaps</li><li>Software and resource recommendations</li><li>Basic progress tracking</li></ul><span class="status">Available in the current demo</span><a class="btn plan-action" href="index.html#assessment">Start Free →</a></article>
-<article class="card pro"><span class="badge">More guidance · Planned</span><h2>Pro</h2><div class="price">LKR 350 <small>/ month · proposed</small></div><p>For learners who want a more structured path.</p><ul><li>Everything in Free</li><li>Detailed skill assessments</li><li>Personalised learning roadmaps</li><li>AI learning assistant and explanations</li><li>Detailed project recommendations</li><li>Progress history</li></ul><span class="status">Planned — not available to purchase</span><a class="btn secondary plan-action" href="mailto:twinsyncivtechnology92@gmail.com?subject=SkillPath%20Pro%20interest">Ask about Pro</a></article>
-<article class="card"><span class="badge">Advanced learning · Planned</span><h2>Max</h2><div class="price">LKR 750 <small>/ month · proposed</small></div><p>For dedicated learners exploring advanced topics.</p><ul><li>Everything in Pro</li><li>More extensive AI learning support</li><li>Advanced robotics learning paths</li><li>Project planning support</li><li>Progress analytics</li><li>Long-term development roadmap</li><li>Early access to selected features</li></ul><span class="status">Planned — not available to purchase</span><a class="btn secondary plan-action" href="mailto:twinsyncivtechnology92@gmail.com?subject=SkillPath%20Max%20interest">Ask about Max</a></article>
+<article class="card pro"><span class="badge">More guidance · Planned</span><h2>Pro</h2><div class="price">LKR 350 <small>/ month · proposed</small></div><p>For learners who want a more structured path.</p><ul><li>Everything in Free</li><li>Detailed skill assessments</li><li>Personalised learning roadmaps</li><li>AI learning assistant and explanations</li><li>Detailed project recommendations</li><li>Progress history</li></ul><span class="status">Sandbox checkout test only · no real charges</span><button class="btn plan-action sandbox-checkout" type="button" data-plan="pro">Test Pro checkout →</button></article>
+<article class="card"><span class="badge">Advanced learning · Planned</span><h2>Max</h2><div class="price">LKR 750 <small>/ month · proposed</small></div><p>For dedicated learners exploring advanced topics.</p><ul><li>Everything in Pro</li><li>More extensive AI learning support</li><li>Advanced robotics learning paths</li><li>Project planning support</li><li>Progress analytics</li><li>Long-term development roadmap</li><li>Early access to selected features</li></ul><span class="status">Sandbox checkout test only · no real charges</span><button class="btn plan-action sandbox-checkout" type="button" data-plan="max">Test Max checkout →</button></article>
+</section>
+<section class="wrap" id="sandbox-checkout" hidden>
+  <div class="note" style="margin-bottom:18px"><strong>Sandbox test only.</strong> This opens PayHere's test environment, not live payment processing. A parent or guardian must supervise and approve this test. Use guardian-approved contact details. Never enter real card details in a sandbox or share card details with SkillPath.</div>
+  <form id="checkoutForm" class="card" style="max-width:620px;margin:0 auto 32px">
+    <h2 id="checkoutTitle">Checkout test</h2>
+    <p id="checkoutStatus" role="status" aria-live="polite">Sign in with Google and enter the billing contact details approved by your parent or guardian.</p>
+    <label>First name <input name="first_name" autocomplete="given-name" required></label>
+    <label>Last name <input name="last_name" autocomplete="family-name" required></label>
+    <label>Phone <input name="phone" type="tel" autocomplete="tel" required></label>
+    <label>Address <input name="address" autocomplete="street-address" required></label>
+    <label>City <input name="city" autocomplete="address-level2" required></label>
+    <label>Country <input name="country" autocomplete="country-name" value="Sri Lanka" required></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input id="guardianApproval" type="checkbox" required style="width:auto;margin-top:5px">My parent or guardian is supervising this Sandbox test and has approved the contact details entered.</label>
+    <button class="btn" id="startCheckout" type="submit">Continue to PayHere Sandbox</button>
+    <button class="btn secondary" id="closeCheckout" type="button" style="margin-top:10px">Cancel</button>
+  </form>
 </section>
 <section class="wrap" id="comparison"><h2 class="section-title">Compare the plans</h2><div class="table-wrap"><table><thead><tr><th>Feature</th><th>Free</th><th>Pro</th><th>Max</th></tr></thead><tbody>
 <tr><td>Skill assessment</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
@@ -27,7 +43,96 @@
 <tr><td>Advanced learning paths</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
 <tr><td>Long-term development roadmap</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
 </tbody></table></div>
-<div class="note"><strong>Honest launch note:</strong> SkillPath is currently an early demo. Free features shown on the main site are available to try. Pro and Max prices and features are proposals only; no subscriptions or payments are being accepted. Do not send card details or passwords by email. AI features are not active yet. Any future paid checkout will be launched only after secure payment processing, clear subscription terms and guardian-managed merchant arrangements are in place.</div></section>
+<div class="note"><strong>Honest launch note:</strong> SkillPath is an early demo. Pro and Max checkout buttons currently open PayHere Sandbox for supervised technical testing only. No real payments, paid subscriptions, automatic renewals or live upgrades are available. Prices and features remain proposed until the service is ready and guardian-managed merchant arrangements are approved. AI features are not active yet.</div></section>
 <section class="bottom wrap"><h2>Ready to start learning?</h2><p>Try the current free skill check and discover a useful next step.</p><a class="btn" href="index.html#assessment">Start free skill check →</a></section></main>
 <footer><div class="wrap">SkillPath by IVUnionTech · Learn with direction. · <a href="return-policy.html">Return &amp; Refund Policy</a> · <a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a> · <a href="index.html#contact">Contact</a> · <a href="mailto:twinsyncivtechnology92@gmail.com">Email us</a></div></footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+(() => {
+  const firebaseConfig = {
+    apiKey: "AIzaSyAiAcnNh1Supz1k0rH7nqCgxnHdDlI_ROk",
+    authDomain: "skillpath-b2a8c.firebaseapp.com",
+    projectId: "skillpath-b2a8c",
+    storageBucket: "skillpath-b2a8c.firebasestorage.app",
+    messagingSenderId: "368620925768",
+    appId: "1:368620925768:web:1387ca3103e99170bcf97d"
+  };
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const section = document.getElementById("sandbox-checkout");
+  const form = document.getElementById("checkoutForm");
+  const status = document.getElementById("checkoutStatus");
+  const submit = document.getElementById("startCheckout");
+  let selectedPlan = "";
+  const worker = "https://billowing-meadow-3b70skillpath-payments.ivtwins89.workers.dev";
+
+  document.querySelectorAll(".sandbox-checkout").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedPlan = button.dataset.plan;
+      document.getElementById("checkoutTitle").textContent =
+        "Test " + selectedPlan.toUpperCase() + " checkout — LKR " + (selectedPlan === "pro" ? "350" : "750");
+      section.hidden = false;
+      status.textContent = auth.currentUser
+        ? "Signed in as " + (auth.currentUser.email || "Google account") + ". Complete the guardian-approved contact details."
+        : "You will be asked to sign in with Google before continuing.";
+      section.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  });
+
+  document.getElementById("closeCheckout").addEventListener("click", () => {
+    section.hidden = true;
+    form.reset();
+    document.querySelector('[name="country"]').value = "Sri Lanka";
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!selectedPlan) return;
+    if (!document.getElementById("guardianApproval").checked) {
+      status.textContent = "A parent or guardian must supervise and approve this Sandbox test.";
+      return;
+    }
+    submit.disabled = true;
+    status.textContent = "Preparing secure Sandbox checkout…";
+    try {
+      let user = auth.currentUser;
+      if (!user) {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const result = await auth.signInWithPopup(provider);
+        user = result.user;
+      }
+      const idToken = await user.getIdToken(true);
+      const customer = Object.fromEntries(new FormData(form).entries());
+      delete customer.guardianApproval;
+      const response = await fetch(worker + "/api/checkout", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({idToken, plan:selectedPlan, customer})
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Checkout could not be created.");
+      if (!result.action || !result.fields) throw new Error("The payment service returned an incomplete checkout response.");
+      const payForm = document.createElement("form");
+      payForm.method = "POST";
+      payForm.action = result.action;
+      payForm.style.display = "none";
+      for (const [name,value] of Object.entries(result.fields)) {
+        const input = document.createElement("input");
+        input.type = "hidden"; input.name = name; input.value = String(value);
+        payForm.appendChild(input);
+      }
+      document.body.appendChild(payForm);
+      status.textContent = "Redirecting to PayHere Sandbox…";
+      payForm.submit();
+    } catch (error) {
+      console.error("SkillPath Sandbox checkout:", error);
+      status.textContent = error.message || "Something went wrong. Please try again.";
+      submit.disabled = false;
+    }
+  });
+})();
+</script>
+
 </body></html>
