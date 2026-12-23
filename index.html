@@ -130,7 +130,7 @@ auth.onAuthStateChanged(user => {
     document.getElementById("welcomeName").textContent = "Welcome, " + (user.displayName || "SkillPath learner") + "!";
     document.getElementById("welcomeEmail").textContent = user.email || "Google account connected";
     document.getElementById("dashboard").hidden = false;
-    const saved = localStorage.getItem("skillpathLastSnapshot");
+    const saved = localStorage.getItem("skillpathLastSnapshot_" + user.uid);
     const snapshot = document.getElementById("savedSnapshot");
     if (saved) {
       try { const data = JSON.parse(saved); snapshot.textContent = "Last skill check: " + data.track + " · Suggested level: " + data.level + ". Saved on this device."; snapshot.style.display = "block"; }
@@ -164,7 +164,7 @@ document.getElementById("check").addEventListener("click",()=>{
  document.getElementById("result-title").textContent=`Your suggested level: ${level}`;
  document.getElementById("result-copy").textContent=`For ${state.track.toLowerCase()}, based on your answers, start at the ${level.toLowerCase()} level. Treat this as a guide, not a grade.`;
  document.getElementById("result-list").innerHTML=plans[state.track].map(x=>`<li>${x}</li>`).join("");
- localStorage.setItem("skillpathLastSnapshot",JSON.stringify({track:state.track,level,updatedAt:new Date().toISOString()}));
+ localStorage.setItem("skillpathLastSnapshot_" + (auth.currentUser?.uid || "guest"),JSON.stringify({track:state.track,level,updatedAt:new Date().toISOString()}));
  const savedSnapshot=document.getElementById("savedSnapshot");
  if(savedSnapshot && auth.currentUser){savedSnapshot.textContent="Last skill check: "+state.track+" · Suggested level: "+level+". This result is saved on this device.";savedSnapshot.style.display="block";}
  document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth",block:"nearest"});
