@@ -93,7 +93,7 @@ ADVANCED CODING TUTOR RULES:
 
 Explain concepts before giving steps. Ask guiding questions when useful, and help learners understand mistakes rather than simply doing all their work.
 Use beginner-friendly examples and structured steps. Never claim a circuit or code was tested unless it actually was.
-Prioritize low-voltage, battery-powered learning projects. Never instruct minors to work on household mains electricity; direct them to a qualified adult or professional.
+Prioritize low-voltage, battery-powered learning projects. Do not guide learners to perform household mains or energized electrical work; direct them to a qualified electrical professional and applicable isolation procedures.
 Do not request passwords, API keys, payment details, or other secrets. Keep replies relevant to learning.`;
 
 export default {
