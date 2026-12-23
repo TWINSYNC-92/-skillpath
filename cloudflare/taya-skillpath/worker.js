@@ -5,7 +5,7 @@
  */
 const FIREBASE_PROJECT_ID = "skillpath-b2a8c";
 const ALLOWED_ORIGIN = "https://twinsync-92.github.io";
-const MAX_MESSAGE_LENGTH = 8000;
+const MAX_MESSAGE_LENGTH = 30000;
 
 const json = (data, status = 200, origin = ALLOWED_ORIGIN) =>
   new Response(JSON.stringify(data), {
@@ -112,10 +112,10 @@ export default {
     let body;
     try { body = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
     if (typeof body.message !== "string" || !body.message.trim() || body.message.length > MAX_MESSAGE_LENGTH) {
-      return json({ error: "Enter a message up to 8,000 characters." }, 400);
+      return json({ error: "Enter a message up to 30,000 characters." }, 400);
     }
     const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
-    if (history.some(item => !item || !["user", "model"].includes(item.role) || typeof item.text !== "string" || item.text.length > 4000)) {
+    if (history.some(item => !item || !["user", "model"].includes(item.role) || typeof item.text !== "string" || item.text.length > 12000)) {
       return json({ error: "Conversation history is invalid." }, 400);
     }
     const learningContext = body.learningContext && typeof body.learningContext === "object" ? body.learningContext : null;
@@ -139,7 +139,7 @@ export default {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION + contextInstruction }] },
           contents,
-          generationConfig: { maxOutputTokens: 1200 },
+          generationConfig: { maxOutputTokens: 8192 },
           safetySettings: [
             { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
             { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
