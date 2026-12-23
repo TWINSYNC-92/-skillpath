@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IoT Plant Monitoring practical robotics lesson"><title>IoT Plant Monitoring — SkillPath</title><style>:root{--ink:#17252b;--muted:#607278;--teal:#087f78;--mint:#e7f5f1;--line:#dce7e4;--paper:#f6faf8}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}.wrap{width:min(1000px,92%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}nav{min-height:62px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:850;color:var(--ink);text-decoration:none;font-size:1.2rem}a{color:var(--teal)}.hero{padding:38px 0;background:linear-gradient(130deg,#e7f5f1,#f7faf9)}.tag{font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-size:.75rem}h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.12;margin:10px 0}h1 span{color:var(--teal)}.hero p{max-width:740px;color:var(--muted)}main{padding:22px 0 55px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:21px;margin:16px 0}.card h2{margin:0 0 9px}.note{padding:13px 15px;background:var(--mint);border-left:4px solid var(--teal);border-radius:7px;margin:14px 0}.warn{background:#fff4d9;border-left-color:#d49a27}.btn{display:inline-block;background:var(--teal);color:white;padding:9px 14px;border-radius:8px;text-decoration:none;font-weight:750}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f2f7f5}pre{white-space:pre;overflow:auto;background:#17252b;color:#eef8f4;padding:16px;border-radius:10px;font: .86rem/1.55 Consolas,monospace}li{margin:7px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.tile{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}.tile h3{margin:4px 0}.muted{color:var(--muted)}@media(max-width:600px){.card{padding:15px}}</style></head><body><header><div class="wrap"><nav><a class="brand" href="index.html">SkillPath</a><div><a href="robotics-project-library.html">All Robotics Projects</a> · <a href="learn.html">Learning Centre</a></div></nav></div></header><section class="hero"><div class="wrap"><div class="tag">Practical Robotics · Project 03</div><h1>IoT <span>Plant Monitoring</span></h1><p>Build a simple Wi-Fi plant monitor with an ESP32 and a capacitive soil-moisture sensor. View a live moisture estimate in a browser on the same local network.</p><a class="btn" href="#build">Start this project</a></div></section><main class="wrap"><section class="card"><h2>Learning outcomes</h2><p>Build a simple Wi-Fi plant monitor with an ESP32 and a capacitive soil-moisture sensor. View a live moisture estimate in a browser on the same local network.</p><div class="note">This is a monitor only: it does not automatically water plants. The percentage is an estimate based on calibration, not a laboratory measurement. Keep electronics away from water.</div></section><section class="card" id="build"><h2>1. Parts required</h2><ul><li>ESP32-WROOM DevKit V1</li><li>Capacitive soil-moisture sensor with an analogue output compatible with 3.3V ADC input</li><li>Jumper wires and USB cable</li><li>A small plant pot and dry/wet soil samples</li><li>Wi-Fi network you are authorised to use</li></ul></section><section class="card"><h2>2. Wiring</h2><div class="tablewrap"><table><thead><tr><th>Board pin</th><th>Connect to</th><th>Purpose / note</th></tr></thead><tbody><tr><td>ESP32 3V3</td><td>Sensor VCC</td><td>Only if your exact sensor supports 3.3V operation</td></tr><tr><td>ESP32 GND</td><td>Sensor GND</td><td>Common ground</td></tr><tr><td>GPIO 34</td><td>Sensor AOUT</td><td>Analogue output must stay within 0–3.3V</td></tr><tr><td>ESP32 USB</td><td>Computer</td><td>Upload and power the ESP32</td></tr></tbody></table></div></section><section class="card"><h2>3. Complete Arduino IDE code</h2><pre><code>#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+
+// Set these to a Wi-Fi name and password you are allowed to use.
+const char* WIFI_NAME = "YOUR_WIFI_NAME";
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
+
+constexpr int SOIL_PIN = 34; // ADC input only
+WebServer server(80);
+
+// Calibrate these two values for YOUR sensor and soil.
+// Readings vary between sensor models. Do not assume a universal threshold.
+int dryReading = 3000;
+int wetReading = 1300;
+
+int readMoisturePercent() {
+  int raw = analogRead(SOIL_PIN);
+  int percent = map(raw, dryReading, wetReading, 0, 100);
+  return constrain(percent, 0, 100);
+}
+
+void handleRoot() {
+  int raw = analogRead(SOIL_PIN);
+  int percent = readMoisturePercent();
+  String html = "&lt;!doctype html&gt;&lt;html&gt;&lt;meta name='viewport' content='width=device-width'&gt;";
+  html += "&lt;meta http-equiv='refresh' content='5'&gt;&lt;body style='font-family:Arial;padding:24px'&gt;";
+  html += "&lt;h1&gt;SkillPath Plant Monitor&lt;/h1&gt;&lt;h2&gt;Moisture estimate: ";
+  html += String(percent) + "%&lt;/h2&gt;&lt;p&gt;Raw sensor reading: " + String(raw);
+  html += "&lt;/p&gt;&lt;p&gt;Refreshes every 5 seconds. Calibrate for your sensor and soil.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;";
+  server.send(200, "text/html", html);
+}
+
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
+  Serial.print("Connecting");
+  unsigned long started = millis();
+  while (WiFi.status() != WL_CONNECTED &amp;&amp; millis() - started &lt; 20000) {
+    delay(300);
+    Serial.print(".");
+  }
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("\nWi-Fi connection failed. Check credentials and restart.");
+    return;
+  }
+  server.on("/", handleRoot);
+  server.begin();
+  Serial.print("\nOpen this address on the same Wi-Fi: http://");
+  Serial.println(WiFi.localIP());
+}
+void loop() {
+  if (WiFi.status() == WL_CONNECTED) server.handleClient();
+}</code></pre></section><section class="card"><h2>4. Build and test</h2><ol><li>Check the sensor datasheet. Power it at 3.3V if supported and confirm AOUT never exceeds 3.3V.</li><li>Replace YOUR_WIFI_NAME and YOUR_WIFI_PASSWORD locally in Arduino IDE. Do not share credentials publicly.</li><li>Install the ESP32 board package and select ESP32 Dev Module.</li><li>Upload the sketch and open Serial Monitor at 115200 baud.</li><li>Read the IP address printed by the ESP32 and open it on a device connected to the same Wi-Fi.</li><li>Test the sensor in air, then in dry and damp soil. Adjust dryReading and wetReading to match your own readings.</li></ol><div class="note warn"><b>Safety:</b> Disconnect power before rewiring. Use only low-voltage supplies that match the module ratings. Ask a knowledgeable adult to check battery polarity and power wiring. Never connect a motor, pump or other load directly to a microcontroller GPIO.</div></section><section class="card"><h2>5. Troubleshooting and challenge</h2><ul><li>Check board selection, USB port and serial monitor baud rate.</li><li>Verify common ground and each signal pin against the wiring table.</li><li>Change one setting at a time and record the result.</li><li>Explain what the sensor measures, what decision the code makes and what output follows.</li></ul><a class="btn" href="robotics-project-library.html">Back to all projects</a></section></main></body></html>
