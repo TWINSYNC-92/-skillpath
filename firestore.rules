@@ -2,23 +2,25 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-
-    // A user may read only their own subscription status.
-    // Only trusted Admin SDK code can create or change subscription records.
+    match /learningProfiles/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['progress', 'updatedAt'])
+        && request.resource.data.progress is map
+        && request.resource.data.progress.keys().hasOnly(['robotics-0','robotics-1','robotics-2','electronics-0','electronics-1','electronics-2','programming-0','programming-1','programming-2'])
+        && request.resource.data.progress.values().hasOnly([true, false])
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
     match /subscriptions/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
     }
-
-    // Payment orders are private to their owner and server-managed.
     match /paymentOrders/{orderId} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow write: if false;
     }
-
-    // Deny all other client access unless a future feature explicitly adds rules.
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /{document=**} { allow read, write: if false; }
   }
 }
