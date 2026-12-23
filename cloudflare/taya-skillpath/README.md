@@ -1,32 +1,31 @@
-# TAYA-SkillPath (isolated copy)
+# TAYA-SkillPath
 
-This folder contains an independent SkillPath adaptation of the TAYA Worker architecture.
+This directory contains the isolated SkillPath tutor Worker source.
 
 ## Isolation
-- Separate Worker name: `taya-skillpath`
-- SkillPath Firebase project only: `skillpath-b2a8c`
+- Deployed Worker name: `black-sun-33dctaya-skillpath`
+- Public endpoint: `https://black-sun-33dctaya-skillpath.ivtwins89.workers.dev`
+- SkillPath Firebase project: `skillpath-b2a8c`
 - No imports from Voltix or the original `taya-worker` repository.
-- Does not use Voltix's Hyperdrive database or billing endpoints.
-- No changes are made to the original Voltix application or Worker.
+- No Voltix Hyperdrive database or billing bindings.
 
 ## Current scope
-- Firebase ID-token verification for SkillPath.
+- Firebase ID-token signature and claim verification.
 - Authenticated `POST /api/chat`.
-- SkillPath-specific tutor instructions.
-- Gemini 2.5 Flash response generation.
+- SkillPath-specific robotics, electronics and programming tutor instructions.
+- Gemini GenerateContent API; the current source requests `gemini-3.5-flash-lite`.
 - Restricted CORS to the SkillPath GitHub Pages origin.
-- `GET /health` configuration check.
-- Bounded recent conversation context supplied by the SkillPath page; conversation history is currently stored in that learner's browser only.
+- `GET /health` reports whether the Gemini secret is configured.
+- The Learning Centre sends a bounded recent conversation history. Chat history is stored in the learner's browser, not in a server-side conversation database.
 
-This first isolated version does not include server-side conversation storage, cross-device chat history, robust per-user usage quotas, image analysis, or subscription/billing logic. Do not advertise those features as available.
+Not implemented: cross-device chat history, durable server-side conversation storage, robust per-user usage quotas, image analysis, and subscription-based access control. Do not advertise these as available.
 
 ## Configure and deploy
-1. Use a separate Cloudflare Worker named `taya-skillpath`; do not edit `taya-worker` or `taya-worker`'s existing deployment.
-2. From this directory, install dependencies with `npm install`.
-3. Add the Gemini key as a Worker secret: `npx wrangler secret put GEMINI_API_KEY`. Never put the key in source control or the browser.
-4. Deploy with `npm run deploy`.
-5. Test `GET /health`; it should report `mode: configured`.
-6. Test authenticated chat from a SkillPath account. The Learning Centre is configured to call `https://taya-skillpath.ivtwins89.workers.dev`.
-7. Confirm the Worker's `/health` endpoint reports `mode: configured`, then test a signed-in chat request and an unsigned request.
+1. Use the existing isolated Worker `black-sun-33dctaya-skillpath`. Do not edit `taya-worker` or the SkillPath payments Worker.
+2. Install dependencies with `npm install`.
+3. Configure `GEMINI_API_KEY` as a Cloudflare Worker secret. Never put the key in source control, HTML, or browser code.
+4. Deploy with `npm run deploy` only after checking the Wrangler target and Cloudflare account.
+5. Test `GET /health`; `mode: configured` confirms only that the secret exists.
+6. Test a signed-in chat request from the Learning Centre and verify that a real Gemini answer is returned. Also verify that an unsigned request is rejected.
 
-The Learning Centre chat UI is committed, but it cannot answer until the separate Worker has actually been deployed and its Gemini secret configured. Do not copy any production TAYA secret or database binding.
+The current health endpoint has responded with `mode: configured`, but that alone does not prove the Gemini model request succeeds. Do not mark live AI chat as verified until an authenticated end-to-end test succeeds.
