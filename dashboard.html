@@ -12,10 +12,48 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyAiAcnNh1Supz1k0rH7nqCgxnHdDlI_ROk",authDomain:"skillpath-b2a8c.firebaseapp.com",projectId:"skillpath-b2a8c",storageBucket:"skillpath-b2a8c.firebasestorage.app",messagingSenderId:"368620925768",appId:"1:368620925768:web:1387ca3103e99170bcf97d"};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore(),provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
-const signin=document.getElementById("signin"),signout=document.getElementById("signout"),account=document.getElementById("accountText");
-signin.onclick=()=>auth.signInWithPopup(provider).catch(e=>{account.textContent="Sign-in error: "+e.message});signout.onclick=()=>auth.signOut();
-auth.onAuthStateChanged(async u=>{account.textContent=u?"Signed in as "+(u.email||u.displayName||"learner"):"You are browsing as a guest.";signin.hidden=!!u;signout.hidden=!u;const note=document.getElementById("syncNote");if(!u){note.textContent="Sign in with Google to sync lesson progress across devices.";return}note.textContent="Loading your account progress…";try{const snap=await db.collection("learningProfiles").doc(u.uid).get();const remote=snap.exists?(snap.data().progress||{}):{};const local=JSON.parse(localStorage.getItem("skillpathLearningProgressV1")||"{}");const merged=Object.fromEntries([...new Set([...Object.keys(remote),...Object.keys(local)])].map(k=>[k,remote[k]===true||local[k]===true]));localStorage.setItem("skillpathLearningProgressV1",JSON.stringify(merged));await db.collection("learningProfiles").doc(u.uid).set({progress:merged,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});const done=Object.values(merged).filter(Boolean).length,percent=Math.round(done/9*100);document.getElementById("done").textContent=done;document.getElementById("percent").textContent=percent+"%";document.getElementById("progressText").textContent=done+" of 9 lessons completed.";document.getElementById("bar").style.width=percent+"%";note.textContent="Account progress loaded. New lesson completions sync from the Learning Centre."}catch(e){console.error(e);note.textContent="Cloud progress could not be loaded. Local progress is still shown."}});
-try{const p=JSON.parse(localStorage.getItem("skillpathLearningProgressV1")||"{}"),done=Object.values(p).filter(Boolean).length,total=9,percent=Math.round(done/total*100);document.getElementById("done").textContent=done;document.getElementById("percent").textContent=percent+"%";document.getElementById("progressText").textContent=done+" of "+total+" lessons completed on this browser.";document.getElementById("bar").style.width=percent+"%"}catch(e){}
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore(),provider=new firebase.auth.GoogleAuthProvider();
+provider.setCustomParameters({prompt:"select_account"});
+const signin=document.getElementById("signin"),signout=document.getElementById("signout"),account=document.getElementById("accountText"),note=document.getElementById("syncNote");
+signin.onclick=()=>auth.signInWithPopup(provider).catch(e=>{account.textContent="Sign-in error: "+e.message});
+signout.onclick=()=>auth.signOut();
+function renderProgress(progress,description){
+ const done=Object.values(progress).filter(Boolean).length,percent=Math.round(done/9*100);
+ document.getElementById("done").textContent=done;
+ document.getElementById("percent").textContent=percent+"%";
+ document.getElementById("progressText").textContent=done+" of 9 lessons completed"+description+".";
+ document.getElementById("bar").style.width=percent+"%";
+}
+function readLocalProgress(key){
+ try{const value=JSON.parse(localStorage.getItem(key)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}
+ catch{return {}}
+}
+auth.onAuthStateChanged(async user=>{
+ account.textContent=user?"Signed in as "+(user.email||user.displayName||"learner"):"You are browsing as a guest.";
+ signin.hidden=!!user;signout.hidden=!user;
+ const progressKey=user?"skillpathLearningProgressV1_"+user.uid:"skillpathLearningProgressV1_guest";
+ const local=readLocalProgress(progressKey);
+ if(!user){renderProgress(local," on this browser");note.textContent="Guest progress is stored separately on this browser. Sign in to sync your account progress.";return}
+ note.textContent="Loading your account progress…";
+ try{
+  const snap=await db.collection("learningProfiles").doc(user.uid).get();
+  const remote=snap.exists?(snap.data().progress||{}):{};
+  const merged=Object.fromEntries([...new Set([...Object.keys(remote),...Object.keys(local)])].map(k=>[k,remote[k]===true||local[k]===true]));
+  localStorage.setItem(progressKey,JSON.stringify(merged));
+  renderProgress(merged,"");
+  try{
+   await db.collection("learningProfiles").doc(user.uid).set({progress:merged,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   note.textContent="Account progress loaded. New lesson completions sync from the Learning Centre.";
+  }catch(writeError){
+   console.error(writeError);
+   note.textContent="Account progress loaded locally, but cloud sync could not be updated.";
+  }
+ }catch(error){
+  console.error(error);
+  renderProgress(local," on this device");
+  note.textContent="Cloud progress could not be loaded. This account's local progress is still shown.";
+ }
+});
 try{const a=JSON.parse(localStorage.getItem("skillpathLastSnapshot")||"null");if(a)document.getElementById("assessment").textContent="Last result: "+a.track+" · Suggested level: "+a.level+" (saved on this browser)."}catch(e){}
 </script></body></html>
