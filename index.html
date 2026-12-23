@@ -163,7 +163,10 @@ document.getElementById("check").addEventListener("click",()=>{
  };
  document.getElementById("result-title").textContent=`Your suggested level: ${level}`;
  document.getElementById("result-copy").textContent=`For ${state.track.toLowerCase()}, based on your answers, start at the ${level.toLowerCase()} level. Treat this as a guide, not a grade.`;
- document.getElementById("result-list").innerHTML=plans[state.track].map(x=>`<li>${x}</li>`).join("");\n localStorage.setItem("skillpathLastSnapshot",JSON.stringify({track:state.track,level,updatedAt:new Date().toISOString()}));\n const savedSnapshot=document.getElementById("savedSnapshot");\n if(savedSnapshot && auth.currentUser){savedSnapshot.textContent="Last skill check: "+state.track+" · Suggested level: "+level+". This result is saved on this device.";savedSnapshot.style.display="block";}
+ document.getElementById("result-list").innerHTML=plans[state.track].map(x=>`<li>${x}</li>`).join("");
+ localStorage.setItem("skillpathLastSnapshot",JSON.stringify({track:state.track,level,updatedAt:new Date().toISOString()}));
+ const savedSnapshot=document.getElementById("savedSnapshot");
+ if(savedSnapshot && auth.currentUser){savedSnapshot.textContent="Last skill check: "+state.track+" · Suggested level: "+level+". This result is saved on this device.";savedSnapshot.style.display="block";}
  document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
 </script>
