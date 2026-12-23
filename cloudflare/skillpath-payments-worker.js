@@ -241,29 +241,65 @@ async function notify(request, env) {
   if (String(p.payhere_currency) !== CURRENCY || !Number.isFinite(amount) || Math.abs(amount - Number(order.amount)) > 0.001) {
     return new Response("Order amount or currency mismatch", {status:400});
   }
-  if (order.status === "paid") {
+  const statusCode = String(p.status_code);
+  const paymentId = String(p.payment_id || "");
+  if (order.status === "chargeback") {
+    await fsUpsert(env, "subscriptions", String(order.uid), {
+      plan: String(order.plan), status: "suspended", amount: Number(order.amount),
+      currency: CURRENCY, paymentOrderId: orderId, paymentId: String(order.paymentId || paymentId),
+      updatedAt: new Date().toISOString(), renewal: "manual"
+    });
+    return new Response("Chargeback state retained", {status:200});
+  }
+  if (order.status === "paid" && statusCode === "2") {
     await fsUpsert(env, "subscriptions", String(order.uid), {
       plan: String(order.plan), status: "active", amount: Number(order.amount),
-      currency: CURRENCY, paymentOrderId: orderId, paymentId: String(order.paymentId || p.payment_id || ""),
+      currency: CURRENCY, paymentOrderId: orderId, paymentId: String(order.paymentId || paymentId),
       updatedAt: new Date().toISOString(), renewal: "manual"
     });
     return new Response("Already processed", {status:200});
   }
-  const statusCode = String(p.status_code);
+  if (order.status === "paid" && statusCode !== "-3") {
+    return new Response("Paid order state retained", {status:200});
+  }
   const nextStatus = statusCode === "2" ? "paid" : statusCode === "0" ? "pending" : statusCode === "-3" ? "chargeback" : "failed";
-  const paymentId = String(p.payment_id || "");
   try {
     await fsPatch(env, "paymentOrders", orderId, {
       status: nextStatus, paymentId, payhereStatusCode: statusCode,
       notifiedAt: new Date().toISOString()
     }, orderDoc.updateTime);
   } catch (e) {
-    if (e.status === 409 || e.status === 412) return new Response("Notification already processed", {status:200});
+    if (e.status === 409 || e.status === 412) {
+      const latestDoc = await fsGet(env, "paymentOrders", orderId);
+      if (latestDoc) {
+        const latest = decodeDoc(latestDoc);
+        if (latest.status === "chargeback") {
+          await fsUpsert(env, "subscriptions", String(latest.uid), {
+            plan: String(latest.plan), status: "suspended", amount: Number(latest.amount),
+            currency: CURRENCY, paymentOrderId: orderId, paymentId: String(latest.paymentId || paymentId),
+            updatedAt: new Date().toISOString(), renewal: "manual"
+          });
+        } else if (latest.status === "paid" && statusCode === "2") {
+          await fsUpsert(env, "subscriptions", String(latest.uid), {
+            plan: String(latest.plan), status: "active", amount: Number(latest.amount),
+            currency: CURRENCY, paymentOrderId: orderId, paymentId: String(latest.paymentId || paymentId),
+            updatedAt: new Date().toISOString(), renewal: "manual"
+          });
+        }
+      }
+      return new Response("Notification already processed", {status:200});
+    }
     throw e;
   }
   if (nextStatus === "paid") {
     await fsUpsert(env, "subscriptions", String(order.uid), {
       plan: String(order.plan), status: "active", amount: Number(order.amount),
+      currency: CURRENCY, paymentOrderId: orderId, paymentId,
+      updatedAt: new Date().toISOString(), renewal: "manual"
+    });
+  } else if (nextStatus === "chargeback") {
+    await fsUpsert(env, "subscriptions", String(order.uid), {
+      plan: String(order.plan), status: "suspended", amount: Number(order.amount),
       currency: CURRENCY, paymentOrderId: orderId, paymentId,
       updatedAt: new Date().toISOString(), renewal: "manual"
     });
