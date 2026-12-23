@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IR Line-Following Rover practical robotics lesson"><title>IR Line-Following Rover — SkillPath</title><style>:root{--ink:#17252b;--muted:#607278;--teal:#087f78;--mint:#e7f5f1;--line:#dce7e4;--paper:#f6faf8}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}.wrap{width:min(1000px,92%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}nav{min-height:62px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:850;color:var(--ink);text-decoration:none;font-size:1.2rem}a{color:var(--teal)}.hero{padding:38px 0;background:linear-gradient(130deg,#e7f5f1,#f7faf9)}.tag{font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-size:.75rem}h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.12;margin:10px 0}h1 span{color:var(--teal)}.hero p{max-width:740px;color:var(--muted)}main{padding:22px 0 55px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:21px;margin:16px 0}.card h2{margin:0 0 9px}.note{padding:13px 15px;background:var(--mint);border-left:4px solid var(--teal);border-radius:7px;margin:14px 0}.warn{background:#fff4d9;border-left-color:#d49a27}.btn{display:inline-block;background:var(--teal);color:white;padding:9px 14px;border-radius:8px;text-decoration:none;font-weight:750}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f2f7f5}pre{white-space:pre;overflow:auto;background:#17252b;color:#eef8f4;padding:16px;border-radius:10px;font: .86rem/1.55 Consolas,monospace}li{margin:7px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.tile{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}.tile h3{margin:4px 0}.muted{color:var(--muted)}@media(max-width:600px){.card{padding:15px}}</style></head><body><header><div class="wrap"><nav><a class="brand" href="index.html">SkillPath</a><div><a href="robotics-project-library.html">All Robotics Projects</a> · <a href="learn.html">Learning Centre</a></div></nav></div></header><section class="hero"><div class="wrap"><div class="tag">Practical Robotics · Project 04</div><h1>IR <span>Line-Following Rover</span></h1><p>Use two FC-51 infrared modules to follow a high-contrast track. The ESP32 reads the sensors and adjusts two motors through an L298N driver.</p><a class="btn" href="#build">Start this project</a></div></section><main class="wrap"><section class="card"><h2>Learning outcomes</h2><p>Use two FC-51 infrared modules to follow a high-contrast track. The ESP32 reads the sensors and adjusts two motors through an L298N driver.</p><div class="note warn"><b>Important calibration note:</b> FC-51 is an obstacle/reflective IR module, not a precision line sensor. It may need careful height and threshold adjustment and may not reliably follow narrow tracks. This beginner demonstration uses only two digital sensors.</div></section><section class="card" id="build"><h2>1. Parts required</h2><ul><li>ESP32-WROOM DevKit V1</li><li>Two FC-51 IR obstacle/reflective sensor modules</li><li>L298N motor driver</li><li>Two low-voltage DC gear motors and chassis</li><li>High-contrast black tape on a light, flat surface</li><li>Adult-verified low-voltage motor supply matched to the motors and driver</li></ul></section><section class="card"><h2>2. Wiring</h2><div class="tablewrap"><table><thead><tr><th>Board pin</th><th>Connect to</th><th>Purpose / note</th></tr></thead><tbody><tr><td>GPIO 18</td><td>Left FC-51 OUT</td><td>Digital sensor signal</td></tr><tr><td>GPIO 19</td><td>Right FC-51 OUT</td><td>Digital sensor signal</td></tr><tr><td>3V3 or rated supply</td><td>Both sensor VCC</td><td>Check the module's specified supply voltage</td></tr><tr><td>GND</td><td>Both sensor GND + L298N GND</td><td>All grounds common</td></tr><tr><td>GPIO 25</td><td>L298N ENA</td><td>Remove ENA jumper for PWM</td></tr><tr><td>GPIO 26 / 27</td><td>L298N IN1 / IN2</td><td>Left motor direction</td></tr><tr><td>GPIO 32 / 33</td><td>L298N IN3 / IN4</td><td>Right motor direction</td></tr><tr><td>GPIO 14</td><td>L298N ENB</td><td>Remove ENB jumper for PWM</td></tr></tbody></table></div></section><section class="card"><h2>3. Complete Arduino IDE code</h2><pre><code>// Two FC-51 digital IR modules + ESP32 + L298N
+// Calibrate each module's potentiometer for your track first.
+// Many FC-51 boards output LOW when they detect a reflective surface.
+// If your module behaves the opposite way, swap the two constants below.
+
+#include &lt;Arduino.h&gt;
+constexpr int LEFT_SENSOR = 18;
+constexpr int RIGHT_SENSOR = 19;
+
+constexpr int ENA = 25, IN1 = 26, IN2 = 27;
+constexpr int IN3 = 32, IN4 = 33, ENB = 14;
+constexpr int SPEED_FORWARD = 125;
+constexpr int SPEED_TURN = 115;
+
+// Set these after observing the sensor output on black and white.
+constexpr int ON_LINE = LOW;
+constexpr int OFF_LINE = HIGH;
+
+void motors(int l1, int l2, int r1, int r2, int speed) {
+  digitalWrite(IN1,l1); digitalWrite(IN2,l2);
+  digitalWrite(IN3,r1); digitalWrite(IN4,r2);
+  analogWrite(ENA,speed); analogWrite(ENB,speed);
+}
+void stopRobot() {
+  analogWrite(ENA,0); analogWrite(ENB,0);
+  digitalWrite(IN1,LOW); digitalWrite(IN2,LOW);
+  digitalWrite(IN3,LOW); digitalWrite(IN4,LOW);
+}
+void forward() { motors(HIGH,LOW,HIGH,LOW,SPEED_FORWARD); }
+void leftAdjust() { motors(LOW,HIGH,HIGH,LOW,SPEED_TURN); }
+void rightAdjust() { motors(HIGH,LOW,LOW,HIGH,SPEED_TURN); }
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LEFT_SENSOR,INPUT);
+  pinMode(RIGHT_SENSOR,INPUT);
+  pinMode(ENA,OUTPUT); pinMode(ENB,OUTPUT);
+  pinMode(IN1,OUTPUT); pinMode(IN2,OUTPUT);
+  pinMode(IN3,OUTPUT); pinMode(IN4,OUTPUT);
+  analogWriteFrequency(ENA,20000);
+  analogWriteFrequency(ENB,20000);
+  stopRobot();
+}
+void loop() {
+  int left = digitalRead(LEFT_SENSOR);
+  int right = digitalRead(RIGHT_SENSOR);
+  Serial.printf("L=%d R=%d\n",left,right);
+
+  // Assumes the line is detected by both sensors when centred.
+  if (left == ON_LINE &amp;&amp; right == ON_LINE) forward();
+  else if (left == ON_LINE &amp;&amp; right == OFF_LINE) leftAdjust();
+  else if (left == OFF_LINE &amp;&amp; right == ON_LINE) rightAdjust();
+  else stopRobot(); // both off track: stop rather than drive blindly
+  delay(15);
+}</code></pre></section><section class="card"><h2>4. Build and test</h2><ol><li>Build a simple black tape track with wide turns and a light background.</li><li>With motors disconnected, upload the sketch and read sensor values in Serial Monitor.</li><li>Move each sensor over black tape and the light background. Adjust its potentiometer until the readings are stable.</li><li>Set ON_LINE and OFF_LINE to match the measured outputs. FC-51 boards vary; do not assume polarity.</li><li>Ask an adult to check the motor power circuit. Test with wheels raised before placing the rover on the track.</li><li>Start at low speed and use a wide, slow track. Tune speed and sensor height gradually.</li></ol><div class="note warn"><b>Safety:</b> Disconnect power before rewiring. Use only low-voltage supplies that match the module ratings. Ask a knowledgeable adult to check battery polarity and power wiring. Never connect a motor, pump or other load directly to a microcontroller GPIO.</div></section><section class="card"><h2>5. Troubleshooting and challenge</h2><ul><li>Check board selection, USB port and serial monitor baud rate.</li><li>Verify common ground and each signal pin against the wiring table.</li><li>Change one setting at a time and record the result.</li><li>Explain what the sensor measures, what decision the code makes and what output follows.</li></ul><a class="btn" href="robotics-project-library.html">Back to all projects</a></section></main></body></html>
