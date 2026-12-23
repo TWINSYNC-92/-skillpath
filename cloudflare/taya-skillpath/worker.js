@@ -139,8 +139,27 @@ export default {
         })
       });
       if (!response.ok) {
-        console.error("TAYA_SKILLPATH_PROVIDER_ERROR", response.status);
-        return json({ error: "TAYA couldn't answer right now. Please try again shortly." }, 502);
+        const providerBody = await response.text();
+        let providerMessage = "Unknown Gemini provider error";
+        let providerCode = "";
+        try {
+          const parsed = JSON.parse(providerBody);
+          providerMessage = String(parsed.error?.message || providerMessage).slice(0, 500);
+          providerCode = String(parsed.error?.status || "").slice(0, 80);
+        } catch {
+          providerMessage = providerBody.slice(0, 500) || providerMessage;
+        }
+        // Diagnostic details stay in Cloudflare Worker Logs; never log the API key or request URL.
+        console.error("TAYA_SKILLPATH_PROVIDER_ERROR", JSON.stringify({
+          httpStatus: response.status,
+          providerCode,
+          providerMessage
+        }));
+        return json({
+          error: "Gemini could not complete the request.",
+          providerStatus: response.status,
+          providerCode: providerCode || null
+        }, 502);
       }
       const result = await response.json();
       const answer = result.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
