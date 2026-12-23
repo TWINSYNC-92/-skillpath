@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Build an ESP32 obstacle-avoiding rover with an HC-SR04 ultrasonic sensor and L298N motor driver."><title>Obstacle-Avoiding Rover — SkillPath</title>
+<style>
+:root{--ink:#17252b;--muted:#607278;--teal:#087f78;--mint:#e7f5f1;--line:#dce7e4;--paper:#f6faf8;--gold:#fff4d9}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif}.wrap{width:min(1050px,92%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}nav{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;font-size:1.2rem;text-decoration:none;color:var(--ink)}.brand span,h1 span{color:var(--teal)}a{color:var(--teal)}.hero{padding:42px 0;background:linear-gradient(130deg,#e8f5f1,#f7faf9)}.eyebrow{color:var(--teal);font-weight:850;letter-spacing:.12em;font-size:.76rem;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.1;margin:10px 0}.hero p{max-width:730px;color:#50636a}.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;padding:10px 15px;border-radius:9px;font-weight:750}.btn.alt{background:#eaf3f0;color:#17534e}main{padding:28px 0 60px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin:17px 0}.card h2{margin:0 0 9px;font-size:1.5rem}.muted{color:var(--muted)}.callout{padding:13px 16px;background:var(--mint);border-left:4px solid var(--teal);border-radius:8px;margin:15px 0}.warning{background:var(--gold);border-left-color:#d49a27}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f2f7f5}pre{white-space:pre;overflow:auto;background:#17252b;color:#eef8f4;padding:17px;border-radius:12px;font: .87rem/1.55 Consolas,monospace}.steps li{margin:8px 0}.choice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px;margin:6px 0;cursor:pointer}.choice.selected{background:var(--mint);border-color:var(--teal)}.feedback{font-weight:750}@media(max-width:650px){.card{padding:16px}th,td{padding:7px}}
+</style></head><body>
+<header><div class="wrap"><nav><a class="brand" href="index.html">Skill<span>Path</span></a><div><a href="learn.html">Learning Centre</a> · <a href="robotics-projects.html">Project 1</a></div></nav></div></header>
+<section class="hero"><div class="wrap"><div class="eyebrow">Practical Robotics · Project 02</div><h1>Autonomous <span>Obstacle-Avoiding Rover</span></h1><p>Give your rover a simple sense–decide–act loop. An HC-SR04 ultrasonic sensor measures the space ahead; the ESP32 decides whether to move forward, reverse briefly or turn.</p><a class="btn" href="#build">Start building</a> <a class="btn alt" href="robotics-projects.html">Project 1: Wi-Fi Rover</a></div></section>
+<main class="wrap">
+<section class="card"><h2>What you will learn</h2><p>Ultrasonic distance measurement, digital input/output, motor direction, PWM speed control, timed state machines and basic autonomous behaviour.</p><div class="callout warning"><b>Safety first:</b> Have a knowledgeable adult check the battery, wiring and motor driver before power is connected. Test on a clear floor with the wheels raised first, then use a low-speed supervised test in an open area. Keep fingers, hair and cables away from moving wheels.</div></section>
+<section class="card" id="build"><h2>1. Parts</h2><ul><li>ESP32-WROOM DevKit V1</li><li>HC-SR04 ultrasonic distance sensor</li><li>L298N dual motor driver</li><li>Two low-voltage DC gear motors and a chassis</li><li>Motor supply matched to the motors and driver ratings</li><li>Stable regulated 5V supply for HC-SR04 if required by your module</li><li>One 1kΩ resistor and one 2kΩ resistor for the Echo voltage divider</li><li>Jumper wires and USB data cable</li></ul><div class="callout warning"><b>Do not use a 43.2V battery pack.</b> Use only a motor supply whose voltage and current ratings have been checked against the actual motors and driver by an adult. Never power motors from ESP32 GPIO pins.</div></section>
+<section class="card"><h2>2. Wiring</h2><p>Disconnect all power before changing wiring. Remove the L298N ENA and ENB jumpers so ESP32 PWM can control motor speed. GPIO pins on the ESP32 are 3.3V-only.</p><div class="table-wrap"><table><thead><tr><th>ESP32</th><th>Connect to</th><th>Notes</th></tr></thead><tbody>
+<tr><td>GPIO 25</td><td>L298N ENA</td><td>Left motor PWM</td></tr><tr><td>GPIO 26</td><td>L298N IN1</td><td>Left direction</td></tr><tr><td>GPIO 27</td><td>L298N IN2</td><td>Left direction</td></tr><tr><td>GPIO 32</td><td>L298N IN3</td><td>Right direction</td></tr><tr><td>GPIO 33</td><td>L298N IN4</td><td>Right direction</td></tr><tr><td>GPIO 14</td><td>L298N ENB</td><td>Right motor PWM</td></tr><tr><td>GPIO 23</td><td>HC-SR04 TRIG</td><td>Sensor trigger</td></tr><tr><td>GPIO 19</td><td>HC-SR04 ECHO via divider</td><td>Never connect 5V Echo directly</td></tr><tr><td>GND</td><td>L298N GND and sensor GND</td><td>All grounds common</td></tr><tr><td>5V regulated</td><td>HC-SR04 VCC</td><td>Use a verified 5V source suitable for the sensor</td></tr><tr><td>—</td><td>L298N motor supply input</td><td>Adult-verified motor supply only</td></tr><tr><td>—</td><td>L298N OUT1/OUT2</td><td>Left motor</td></tr><tr><td>—</td><td>L298N OUT3/OUT4</td><td>Right motor</td></tr>
+</tbody></table></div><h3>Echo voltage divider (essential)</h3><p>HC-SR04 Echo can output about 5V. Reduce it before it reaches the ESP32:</p><ul><li>HC-SR04 ECHO → one end of the <b>1kΩ</b> resistor.</li><li>Other end of 1kΩ → ESP32 GPIO 19.</li><li>From the GPIO 19 junction → one end of the <b>2kΩ</b> resistor.</li><li>Other end of 2kΩ → GND.</li></ul><p>This divider brings a nominal 5V Echo signal down to about 3.3V. Confirm resistor values and wiring before powering the sensor.</p><div class="callout">Power the ESP32 from USB during initial setup. The motor supply stays separate; connect ESP32 GND, L298N GND and sensor GND together. Do not connect motor-supply positive to ESP32 3V3/5V pins. Check whether your particular L298N board's 5V regulator jumper is fitted; board designs vary.</div></section>
+<section class="card"><h2>3. Complete Arduino IDE code</h2><p>Target: ESP32-WROOM DevKit V1, Arduino IDE and ESP32 Arduino Core 3.x. The robot stops if the sensor reading is invalid or too close. It uses timed states rather than long movement delays.</p><pre><code>#include &lt;Arduino.h&gt;
+
+// L298N motor driver pins
+constexpr int ENA = 25;
+constexpr int IN1 = 26;
+constexpr int IN2 = 27;
+constexpr int IN3 = 32;
+constexpr int IN4 = 33;
+constexpr int ENB = 14;
+
+// HC-SR04 pins
+constexpr int TRIG_PIN = 23;
+constexpr int ECHO_PIN = 19; // Echo MUST pass through the resistor divider
+
+constexpr int MOTOR_SPEED = 150;       // 0-255; begin slowly
+constexpr int TURN_SPEED = 145;
+constexpr float SAFE_DISTANCE_CM = 25.0f;
+constexpr unsigned long SENSOR_INTERVAL_MS = 90;
+constexpr unsigned long ECHO_TIMEOUT_US = 25000;
+constexpr unsigned long REVERSE_TIME_MS = 280;
+constexpr unsigned long TURN_TIME_MS = 420;
+
+enum RobotState { SCANNING, REVERSING, TURNING };
+RobotState state = SCANNING;
+unsigned long stateStarted = 0;
+unsigned long lastSensorRead = 0;
+bool turnRightNext = true;
+
+void stopMotors() {
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+  digitalWrite(IN1, LOW); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);
+}
+
+void setDrive(int leftA, int leftB, int rightA, int rightB, int speedValue) {
+  digitalWrite(IN1, leftA); digitalWrite(IN2, leftB);
+  digitalWrite(IN3, rightA); digitalWrite(IN4, rightB);
+  analogWrite(ENA, speedValue);
+  analogWrite(ENB, speedValue);
+}
+
+void forward()  { setDrive(HIGH, LOW, HIGH, LOW, MOTOR_SPEED); }
+void reverse()  { setDrive(LOW, HIGH, LOW, HIGH, MOTOR_SPEED); }
+void pivotLeft(){ setDrive(LOW, HIGH, HIGH, LOW, TURN_SPEED); }
+void pivotRight(){setDrive(HIGH, LOW, LOW, HIGH, TURN_SPEED);}
+
+float readDistanceCm() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(3);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  unsigned long duration = pulseIn(ECHO_PIN, HIGH, ECHO_TIMEOUT_US);
+  if (duration == 0) return -1.0f; // no valid echo
+  return (duration * 0.0343f) / 2.0f;
+}
+
+void beginAvoidance(unsigned long now) {
+  stopMotors();
+  reverse();
+  state = REVERSING;
+  stateStarted = now;
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(ENA, OUTPUT); pinMode(ENB, OUTPUT);
+  pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  analogWriteFrequency(ENA, 20000);
+  analogWriteFrequency(ENB, 20000);
+  digitalWrite(TRIG_PIN, LOW);
+  stopMotors();
+
+  Serial.println("SkillPath obstacle rover starting.");
+  Serial.println("Keep wheels raised during first motor test.");
+  delay(500);
+}
+
+void loop() {
+  const unsigned long now = millis();
+
+  if (state == REVERSING) {
+    if (now - stateStarted >= REVERSE_TIME_MS) {
+      stopMotors();
+      if (turnRightNext) pivotRight();
+      else pivotLeft();
+      turnRightNext = !turnRightNext;
+      state = TURNING;
+      stateStarted = now;
+    }
+    return;
+  }
+
+  if (state == TURNING) {
+    if (now - stateStarted >= TURN_TIME_MS) {
+      stopMotors();
+      state = SCANNING;
+      lastSensorRead = 0; // take a fresh reading immediately
+    }
+    return;
+  }
+
+  if (now - lastSensorRead >= SENSOR_INTERVAL_MS) {
+    lastSensorRead = now;
+    const float distance = readDistanceCm();
+
+    if (distance < 0.0f || distance > 400.0f) {
+      Serial.println("No valid distance echo: stopping for safety.");
+      stopMotors();
+      return;
+    }
+
+    Serial.print("Distance: ");
+    Serial.print(distance, 1);
+    Serial.println(" cm");
+
+    if (distance <= SAFE_DISTANCE_CM) {
+      Serial.println("Obstacle detected: reversing, then turning.");
+      beginAvoidance(now);
+    } else {
+      forward();
+    }
+  }
+}</code></pre><div class="callout warning"><b>Limitations:</b> This is a learning prototype, not a safety-certified autonomous machine. Ultrasonic sensors can miss soft, angled, narrow or distant objects. The rover may not avoid every obstacle. Supervise it, keep the speed low and provide a clear test area.</div></section>
+<section class="card"><h2>4. Upload and test</h2><ol class="steps"><li>With all power disconnected, inspect the motor driver wiring and the Echo divider. Ask an adult to verify the power source and polarity.</li><li>Connect the ESP32 by USB. Select <b>ESP32 Dev Module</b> and the correct port in Arduino IDE.</li><li>Paste the code, compile and upload. Open Serial Monitor at <b>115200 baud</b>.</li><li>Keep the motor supply disconnected first. Check that the ESP32 starts without errors.</li><li>After an adult checks the circuit, raise the wheels clear of the surface and connect the verified motor supply for a brief test.</li><li>Place a large flat object in front of the sensor and check Serial Monitor distance readings. Keep hands away from the wheels.</li><li>Move the rover to a clear, flat area for a short supervised floor test. Disconnect motor power immediately if anything overheats, smells unusual or behaves unexpectedly.</li></ol></section>
+<section class="card"><h2>5. Troubleshooting</h2><ul><li><b>Distance always invalid:</b> check sensor VCC/GND, TRIG/ECHO pins and divider connections. Verify the sensor is powered at its rated voltage.</li><li><b>ESP32 resets when motors start:</b> disconnect motor power and have an adult check the separate supply, common ground, wiring and electrical noise. Never power motors from the ESP32.</li><li><b>One motor turns backward:</b> switch off all power, then swap that motor's two output leads.</li><li><b>Rover keeps stopping:</b> check the sensor is facing forward and not pointed at the chassis; try a larger flat target during testing.</li><li><b>Rover turns the wrong way:</b> check left/right motor connections and the motor direction wiring.</li></ul></section>
+<section class="card"><h2>6. Knowledge check</h2><div id="quiz"></div><button class="btn" id="check">Check answers</button><p class="feedback" id="result" aria-live="polite"></p></section>
+<section class="card"><h2>Next engineering challenges</h2><ul><li>Change the safe-distance threshold and record how behaviour changes.</li><li>Measure how different floor surfaces affect stopping and turning.</li><li>Add a small servo-mounted sensor scanner in a later lesson.</li><li>Log distance readings to understand sensor noise and measurement limits.</li></ul><a class="btn alt" href="robotics-projects.html">Back to Project 1</a> <a class="btn alt" href="learn.html">Learning Centre</a></section>
+</main><footer><div class="wrap">SkillPath by IVUnionTech · Educational low-voltage robotics. Adult supervision is required for battery and moving-robot tests.</div></footer>
+<script>
+const qs=[
+["Why must HC-SR04 Echo pass through a voltage divider before GPIO 19?",["Because ESP32 GPIO is 3.3V-only and Echo may output about 5V","To make Wi-Fi faster","To increase sensor range"],0],
+["What does the robot do when no valid echo is received?",["Stops the motors","Drives faster","Ignores the sensor forever"],0],
+["What is the robot's basic control cycle?",["Sense, decide, act","Charge, browse, print","Upload, delete, restart"],0],
+["Why are the motor supply and ESP32 power kept separate in this build?",["Motors need a suitable supply and can create electrical noise; GPIO must not power them","The ESP32 cannot use USB","The sensor needs Wi-Fi"],0],
+["Can an ultrasonic sensor guarantee that the rover detects every obstacle?",["No, some shapes and materials can be missed","Yes, every object is detected","Only transparent objects are detected"],0]
+];
+const root=document.getElementById("quiz");qs.forEach((q,i)=>{const box=document.createElement("div");box.innerHTML='<p><b>'+(i+1)+'. '+q[0]+'</b></p>';q[1].forEach((v,j)=>{const b=document.createElement("button");b.type="button";b.className="choice";b.textContent=v;b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");box.dataset.answer=j};box.appendChild(b)});root.appendChild(box)});document.getElementById("check").onclick=()=>{let n=0,s=0;[...root.children].forEach((box,i)=>{if(box.dataset.answer!==undefined){n++;if(Number(box.dataset.answer)===qs[i][2])s++}});document.getElementById("result").textContent=n<qs.length?"Please answer all five questions.":"Your score: "+s+"/5. "+(s>=4?"Passed — great work!":"Review the wiring and safety sections, then try again.")};
+</script></body></html>
