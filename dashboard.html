@@ -57,5 +57,5 @@ auth.onAuthStateChanged(async user=>{
   note.textContent="Cloud progress could not be loaded. This account's local progress is still shown.";
  }
 });
-try{const a=JSON.parse(localStorage.getItem("skillpathLastSnapshot")||"null");if(a)document.getElementById("assessment").textContent="Last result: "+a.track+" · Suggested level: "+a.level+" (saved on this browser)."}catch(e){}
+try{const uid=auth.currentUser?.uid;const a=JSON.parse(localStorage.getItem("skillpathLastSnapshot_"+(uid||"guest"))||"null");if(a)document.getElementById("assessment").textContent="Last result: "+a.track+" · Suggested level: "+a.level+" (saved on this browser)."}catch(e){}
 </script></body></html>
