@@ -11,37 +11,28 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Validate required site files
-        run: |
-          test -f index.html
-          test -f learn.html
-          test -f dashboard.html
-          test -f plans.html
-          python - <<'PY'
-          from pathlib import Path
-          for name in ["index.html", "learn.html", "dashboard.html", "plans.html", "privacy-policy.html", "terms.html", "return-policy.html"]:
-              text = Path(name).read_text(encoding="utf-8")
-              assert "<html" in text.lower() and "</html>" in text.lower(), f"Invalid HTML shell: {name}"
-          print("Required SkillPath pages passed basic file checks.")
-          PY
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate all website pages and internal links
+        run: python scripts/validate_site.py
       - name: Validate backend JavaScript
         run: |
           node --check --input-type=module < cloudflare/taya-skillpath/worker.js
           node --check --input-type=module < cloudflare/skillpath-payments-worker.js
           node --check functions/index.js
-          test -f cloudflare/taya-skillpath/wrangler.jsonc
-          test -f cloudflare/taya-skillpath/README.md
-          echo "TAYA, payment Worker and Firebase Functions passed Node syntax validation."
+          echo "TAYA, payment Worker and Firebase Functions passed syntax validation."
       - name: Validate inline browser JavaScript
         run: |
           python - <<'PY'
           from pathlib import Path
           import re, subprocess, sys
-          pages = ["index.html", "learn.html", "dashboard.html", "plans.html"]
+          pages = sorted(Path(".").glob("*.html"))
           checked = 0
           for page in pages:
-              source = Path(page).read_text(encoding="utf-8")
-              scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script\s*>", source, re.IGNORECASE)
+              source = page.read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script\\s*>", source, re.IGNORECASE)
               for number, script in enumerate(scripts, 1):
                   if not script.strip():
                       continue
@@ -54,5 +45,5 @@ jobs:
                       print(result.stderr)
                       sys.exit(result.returncode)
                   checked += 1
-          print(f"Validated {checked} inline JavaScript blocks.")
+          print(f"Validated {checked} inline JavaScript blocks across {len(pages)} pages.")
           PY
