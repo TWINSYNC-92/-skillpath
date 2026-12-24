@@ -13,6 +13,16 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
+    match /assessmentResults/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['track', 'level', 'updatedAt'])
+        && request.resource.data.track in ['Robotics', 'Electronics', 'Electrical fundamentals']
+        && request.resource.data.level in ['Beginner', 'Developing', 'Intermediate']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
     match /subscriptions/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
