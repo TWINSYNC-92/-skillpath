@@ -1,6 +1,6 @@
 # SkillPath launch status
 
-Last repository review: 23 December 2026.
+Last repository review: 24 December 2026.
 
 ## Verified in the repository
 
@@ -9,7 +9,8 @@ Last repository review: 23 December 2026.
 - Google sign-in and per-account browser storage are implemented.
 - Lesson progress cloud synchronization is implemented in the frontend and Firestore rules are committed.
 - TAYA's authenticated chat interface and isolated Worker source are committed.
-- PayHere sandbox checkout and notification Worker source are committed.
+- PayHere checkout and notification Worker source supports separate Sandbox and Live configuration; Sandbox is the default and Live fails closed without separate Live credentials.
+- Learner dashboard reads the signed-in user's subscription record and displays only backend-recorded membership state.
 - GitHub Actions validates the repository. GitHub Pages publishing is handled by the built-in Pages workflow.
 
 ## Still needs external configuration or live testing
@@ -18,8 +19,8 @@ Last repository review: 23 December 2026.
 | --- | --- | --- |
 | Firestore | Publish `firestore.rules`; test signed-in progress sync | Rules are deployed in Firebase Console, not by a GitHub Pages push |
 | TAYA | Deploy current Worker source to `black-sun-33dctaya-skillpath`; test authenticated Gemini response and unsigned rejection | Worker secrets and deployment are managed in Cloudflare |
-| PayHere | Deploy current payment Worker; complete Sandbox checkout and callback test | Merchant secrets and Worker deployment are managed in Cloudflare |
-| Live payments | Merchant approval, live credentials, final policy review and live-mode test | PayHere merchant approval and account configuration are external |
+| PayHere | Confirm the authorized checkout domain; deploy and test the current Worker in Sandbox; verify callback and subscription-state handling | Merchant integration approval, secrets and Worker deployment are managed outside GitHub |
+| Live payments | Merchant approval, authorized domain, separate Live credentials, guardian-managed merchant authorization and end-to-end production test | PayHere controls merchant approval and the account holder controls financial credentials |
 | Logo | Add approved logo and favicon assets | Final logo file has not yet been supplied |
 
 ## Production restrictions
