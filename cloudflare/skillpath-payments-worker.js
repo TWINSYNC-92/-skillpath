@@ -7,7 +7,25 @@
  * Text:    FIREBASE_PROJECT_ID, FIREBASE_API_KEY
  */
 const ALLOWED_ORIGIN = "https://twinsync-92.github.io";
-const PAYHERE_CHECKOUT = "https://sandbox.payhere.lk/pay/checkout";
+const PAYHERE_SANDBOX_CHECKOUT = "https://sandbox.payhere.lk/pay/checkout";
+const PAYHERE_LIVE_CHECKOUT = "https://www.payhere.lk/pay/checkout";
+// Live mode is opt-in and fails closed unless separate live credentials are configured.
+function gatewayConfig(env) {
+  const live = String(env.PAYHERE_MODE || "sandbox").toLowerCase() === "live";
+  const merchantId = live ? env.PAYHERE_LIVE_MERCHANT_ID : env.PAYHERE_MERCHANT_ID;
+  const merchantSecret = live ? env.PAYHERE_LIVE_MERCHANT_SECRET : env.PAYHERE_MERCHANT_SECRET;
+  if (!merchantId || !merchantSecret) {
+    throw new Error(live
+      ? "Live PayHere is not activated: separate live merchant credentials are missing."
+      : "Sandbox PayHere merchant credentials are not configured.");
+  }
+  return {
+    mode: live ? "live" : "sandbox",
+    merchantId,
+    merchantSecret,
+    checkoutUrl: live ? PAYHERE_LIVE_CHECKOUT : PAYHERE_SANDBOX_CHECKOUT
+  };
+}
 const CURRENCY = "LKR";
 const PRICES = Object.freeze({ pro: 350, max: 750 });
 let cachedAccessToken = null;
@@ -202,17 +220,16 @@ async function checkout(request, env, origin) {
   }
   const orderId = "SP-" + crypto.randomUUID();
   const amount = PRICES[plan].toFixed(2);
-  const merchantId = env.PAYHERE_MERCHANT_ID;
-  const merchantSecret = env.PAYHERE_MERCHANT_SECRET;
-  if (!merchantId || !merchantSecret) throw new Error("PayHere merchant secrets are not configured.");
-  const hash = payhereHash(merchantId, orderId, amount, CURRENCY, "", merchantSecret);
+  const gateway = gatewayConfig(env);
+  const merchantId = gateway.merchantId;
+  const hash = payhereHash(merchantId, orderId, amount, CURRENCY, "", gateway.merchantSecret);
   await fsCreate(env, "paymentOrders", orderId, {
     uid: user.localId, plan, amount: PRICES[plan], currency: CURRENCY,
-    status: "pending", email, createdAt: new Date().toISOString()
+    status: "pending", email, gatewayMode: gateway.mode, createdAt: new Date().toISOString()
   });
   const base = ALLOWED_ORIGIN + "/-skillpath/";
   return json({
-    action: PAYHERE_CHECKOUT,
+    action: gateway.checkoutUrl,
     fields: {
       merchant_id: merchantId, return_url: base + "payment-return.html",
       cancel_url: base + "payment-cancel.html",
@@ -228,15 +245,21 @@ async function checkout(request, env, origin) {
 async function notify(request, env) {
   const form = await request.formData();
   const p = Object.fromEntries(form.entries());
-  const merchantId = env.PAYHERE_MERCHANT_ID || "";
-  if (!safeEqual(String(p.merchant_id || ""), merchantId)) return new Response("Invalid merchant", {status:400});
-  const expected = payhereHash(merchantId, String(p.order_id || ""), String(p.payhere_amount || ""),
-    String(p.payhere_currency || ""), String(p.status_code || ""), env.PAYHERE_MERCHANT_SECRET || "");
-  if (!safeEqual(String(p.md5sig || "").toUpperCase(), expected)) return new Response("Invalid signature", {status:400});
   const orderId = String(p.order_id || "");
+  if (!orderId) return new Response("Missing order", {status:400});
   const orderDoc = await fsGet(env, "paymentOrders", orderId);
   if (!orderDoc) return new Response("Unknown order", {status:404});
   const order = decodeDoc(orderDoc);
+  // Use the gateway credentials belonging to the environment that created this order.
+  const orderMode = order.gatewayMode === "live" ? "live" : "sandbox";
+  const gateway = orderMode === "live"
+    ? { merchantId: env.PAYHERE_LIVE_MERCHANT_ID || "", merchantSecret: env.PAYHERE_LIVE_MERCHANT_SECRET || "" }
+    : { merchantId: env.PAYHERE_MERCHANT_ID || "", merchantSecret: env.PAYHERE_MERCHANT_SECRET || "" };
+  if (!gateway.merchantId || !gateway.merchantSecret) return new Response("Gateway credentials unavailable", {status:503});
+  if (!safeEqual(String(p.merchant_id || ""), gateway.merchantId)) return new Response("Invalid merchant", {status:400});
+  const expected = payhereHash(gateway.merchantId, orderId, String(p.payhere_amount || ""),
+    String(p.payhere_currency || ""), String(p.status_code || ""), gateway.merchantSecret);
+  if (!safeEqual(String(p.md5sig || "").toUpperCase(), expected)) return new Response("Invalid signature", {status:400});
   const amount = Number(p.payhere_amount);
   if (String(p.payhere_currency) !== CURRENCY || !Number.isFinite(amount) || Math.abs(amount - Number(order.amount)) > 0.001) {
     return new Response("Order amount or currency mismatch", {status:400});
@@ -321,7 +344,16 @@ export default {
     }
     if (origin && origin !== ALLOWED_ORIGIN && url.pathname !== "/api/payhere/notify") return json({error:"Origin not allowed"},403);
     try {
-      if (url.pathname === "/health" && request.method === "GET") return json({ok:true,service:"SkillPath payments",mode:"sandbox",configuration:{merchant:Boolean(env.PAYHERE_MERCHANT_ID && env.PAYHERE_MERCHANT_SECRET),firebase:Boolean(env.FIREBASE_PROJECT_ID && env.FIREBASE_API_KEY),serviceAccount:Boolean(env.GOOGLE_SERVICE_ACCOUNT_EMAIL && env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY)}},200,origin);
+      if (url.pathname === "/health" && request.method === "GET") {
+        const mode = String(env.PAYHERE_MODE || "sandbox").toLowerCase() === "live" ? "live" : "sandbox";
+        return json({ok:true,service:"SkillPath payments",mode,
+          configuration:{
+            activeMerchant:Boolean(mode === "live" ? env.PAYHERE_LIVE_MERCHANT_ID && env.PAYHERE_LIVE_MERCHANT_SECRET : env.PAYHERE_MERCHANT_ID && env.PAYHERE_MERCHANT_SECRET),
+            liveCredentials:Boolean(env.PAYHERE_LIVE_MERCHANT_ID && env.PAYHERE_LIVE_MERCHANT_SECRET),
+            firebase:Boolean(env.FIREBASE_PROJECT_ID && env.FIREBASE_API_KEY),
+            serviceAccount:Boolean(env.GOOGLE_SERVICE_ACCOUNT_EMAIL && env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY)
+          }},200,origin);
+      }
       if (url.pathname === "/api/checkout" && request.method === "POST") return await checkout(request,env,origin);
       if (url.pathname === "/api/payhere/notify" && request.method === "POST") return await notify(request,env);
       return json({error:"Not found"},404,origin);
