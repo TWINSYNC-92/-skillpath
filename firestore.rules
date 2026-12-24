@@ -17,7 +17,11 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
     }
-    match /usage/{usageId} {\n      allow read: if signedIn() && resource.data.uid == request.auth.uid;\n      allow write: if false;\n    }\n    match /paymentOrders/{orderId} {
+    match /usage/{usageId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+    match /paymentOrders/{orderId} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow write: if false;
     }
