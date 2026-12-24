@@ -28,6 +28,11 @@ function gatewayConfig(env) {
 }
 const CURRENCY = "LKR";
 const PRICES = Object.freeze({ pro: 350, max: 750 });
+const PAYMENT_METHOD_KEYS = Object.freeze(["visa","mastercard","amex","discover","helapay","frimi","genie","ipay","qplus","sampath_vishwa"]);
+const PAYHERE_DIRECT_METHODS = Object.freeze({
+  visa:"VISA", mastercard:"MASTER", amex:"AMEX",
+  helapay:"HELAPAY", frimi:"FRIMI", qplus:"QPLUS"
+});
 let cachedAccessToken = null;
 let cachedAccessTokenExpiry = 0;
 
@@ -207,6 +212,8 @@ async function checkout(request, env, origin) {
   const user = await verifyFirebaseUser(env, body.idToken);
   const plan = typeof body.plan === "string" ? body.plan.toLowerCase() : "";
   if (!Object.prototype.hasOwnProperty.call(PRICES, plan)) return json({ error: "Choose a valid paid plan." }, 400, origin);
+  const paymentMethod = typeof body.paymentMethod === "string" ? body.paymentMethod.toLowerCase() : "";
+  if (!PAYMENT_METHOD_KEYS.includes(paymentMethod)) return json({ error: "Choose a valid payment method." }, 400, origin);
   const customer = body.customer && typeof body.customer === "object" && !Array.isArray(body.customer) ? body.customer : {};
   const email = typeof user.email === "string" ? user.email.trim() : "";
   if (!email) return json({ error: "Your Google account needs an email address." }, 400, origin);
@@ -225,7 +232,10 @@ async function checkout(request, env, origin) {
   const hash = payhereHash(merchantId, orderId, amount, CURRENCY, "", gateway.merchantSecret);
   await fsCreate(env, "paymentOrders", orderId, {
     uid: user.localId, plan, amount: PRICES[plan], currency: CURRENCY,
-    status: "pending", email, gatewayMode: gateway.mode, createdAt: new Date().toISOString()
+    status: "pending", email, gatewayMode: gateway.mode,
+    requestedPaymentMethod: paymentMethod,
+    directPaymentMethod: PAYHERE_DIRECT_METHODS[paymentMethod] || "",
+    createdAt: new Date().toISOString()
   });
   const base = ALLOWED_ORIGIN + "/-skillpath/";
   return json({
@@ -238,7 +248,8 @@ async function checkout(request, env, origin) {
       email, phone: details.phone, address: details.address,
       city: details.city, country: details.country,
       order_id: orderId, items: "SkillPath " + plan.toUpperCase() + " monthly subscription",
-      currency: CURRENCY, amount, hash, custom_1: user.localId, custom_2: plan
+      currency: CURRENCY, amount, hash, custom_1: user.localId, custom_2: plan,
+      ...(PAYHERE_DIRECT_METHODS[paymentMethod] ? { payment_method: PAYHERE_DIRECT_METHODS[paymentMethod] } : {})
     }
   }, 200, origin);
 }
