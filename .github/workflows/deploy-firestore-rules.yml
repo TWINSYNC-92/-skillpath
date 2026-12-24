@@ -1,0 +1,38 @@
+name: Deploy SkillPath Firestore Rules
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skillpath-firestore-rules
+  cancel-in-progress: false
+
+jobs:
+  deploy-rules:
+    name: Publish Firestore security rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_RULES_DEPLOYER_JSON }}
+          create_credentials_file: true
+          project_id: skillpath-b2a8c
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Deploy only Firestore rules
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ steps.auth.outputs.credentials_file_path }}
+        run: |
+          npx --yes firebase-tools@latest deploy --only firestore:rules --project skillpath-b2a8c --non-interactive
