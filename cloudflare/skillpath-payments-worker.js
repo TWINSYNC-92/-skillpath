@@ -362,13 +362,25 @@ export default {
     try {
       if (url.pathname === "/health" && request.method === "GET") {
         const mode = String(env.PAYHERE_MODE || "sandbox").toLowerCase() === "live" ? "live" : "sandbox";
-        return json({ok:true,service:"SkillPath payments",mode,
+        const result = {
+          ok:true,service:"SkillPath payments",mode,
           configuration:{
             activeMerchant:Boolean(mode === "live" ? env.PAYHERE_LIVE_MERCHANT_ID && env.PAYHERE_LIVE_MERCHANT_SECRET : env.PAYHERE_MERCHANT_ID && env.PAYHERE_MERCHANT_SECRET),
             liveCredentials:Boolean(env.PAYHERE_LIVE_MERCHANT_ID && env.PAYHERE_LIVE_MERCHANT_SECRET),
             firebase:Boolean(env.FIREBASE_PROJECT_ID && env.FIREBASE_API_KEY),
             serviceAccount:Boolean(env.GOOGLE_SERVICE_ACCOUNT_EMAIL && env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY)
-          }},200,origin);
+          }
+        };
+        if (url.searchParams.get("verify") === "1") {
+          try {
+            await fsGet(env, "paymentOrders", "__skillpath_readonly_health_probe__");
+            result.runtime = { serviceAccountToken:true, firestoreRead:true };
+          } catch (e) {
+            console.error("Health verification failed:", e.message);
+            result.runtime = { serviceAccountToken:false, firestoreRead:false };
+          }
+        }
+        return json(result,200,origin);
       }
       if (url.pathname === "/api/checkout" && request.method === "POST") return await checkout(request,env,origin);
       if (url.pathname === "/api/payhere/notify" && request.method === "POST") return await notify(request,env);
