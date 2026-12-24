@@ -20,6 +20,8 @@ checks = [
     ("Subscriptions are not client-writable", re.search(r"match\s+/subscriptions/\{uid\}\s*\{[^}]*allow\s+write\s*:\s*if\s+false\s*;", rules, re.S)),
     ("Usage counters are not client-writable", re.search(r"match\s+/usage/\{usageId\}\s*\{[^}]*allow\s+write\s*:\s*if\s+false\s*;", rules, re.S)),
     ("Payment orders are not client-writable", re.search(r"match\s+/paymentOrders/\{orderId\}\s*\{[^}]*allow\s+write\s*:\s*if\s+false\s*;", rules, re.S)),
+    ("Chargebacks only suspend the matching payment membership", 'if (String(current.paymentOrderId || "") !== orderId) return false;' in payments),
+    ("All chargeback callback paths use guarded suspension", payments.count("applyChargebackSuspension(env") == 4),
 ]
 failed = [name for name, result in checks if not result]
 for name, result in checks:
