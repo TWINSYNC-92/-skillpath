@@ -48,7 +48,7 @@ The current courses, assessments and static robotics project pages are shared ac
 
 ## External setup still required
 
-1. **Firestore rules:** publish the repository's current `firestore.rules` in Firebase Console for project `skillpath-b2a8c`. GitHub Pages cannot publish Firebase security rules.
+1. **Firestore rules:** the repository now includes a manual GitHub Actions workflow at `.github/workflows/deploy-firestore-rules.yml`. Before running it, the responsible project administrator must create a dedicated Google service account with only the permissions needed to deploy Firebase Rules and add its JSON key as the repository Actions secret `FIREBASE_RULES_DEPLOYER_JSON`. Then run **Deploy SkillPath Firestore Rules** from GitHub Actions. Alternatively, publish `firestore.rules` from Firebase Console. Never put the service-account key in repository files or chat.
 2. **Cloudflare deployment:** configure the two GitHub Actions secrets using a scoped Cloudflare API token and the correct account ID. Then push a Worker-source change or run the deployment workflow manually. Keep Worker secrets (Gemini, PayHere merchant secrets and Google service-account private key) in Cloudflare encrypted secret bindings; never put them in GitHub files.
 3. **PayHere host approval:** the checkout origin must be accepted by PayHere. The current GitHub Pages host/domain approval issue must be resolved before a meaningful Sandbox checkout/callback test can pass.
 4. **End-to-end QA:** test Free rejection, Pro/Max quotas, expired/suspended memberships, successful Sandbox callback, failed/canceled payment, duplicate callback, chargeback, account isolation and cross-device sync. No real payment is needed for QA.
