@@ -12,30 +12,51 @@
 .brand{display:inline-flex;align-items:center;flex-shrink:0;text-decoration:none;line-height:1}
 .brand-logo{display:block;width:clamp(132px,15vw,178px);height:auto;max-height:66px;object-fit:contain}
 @media(max-width:600px){.brand-logo{width:128px;max-height:54px}}
+.checkout-shell{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.85fr);gap:22px;align-items:start;margin:10px auto 42px;max-width:980px}.checkout-panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 14px 36px #173d3510}.checkout-panel h2{margin:0 0 7px;font-size:1.45rem}.checkout-muted{color:var(--muted);margin:0 0 20px}.checkout-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.checkout-fields label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;font-weight:650}.checkout-fields label.full{grid-column:1/-1}.checkout-fields input{width:100%;min-height:46px;border:1px solid #cfdcd8;border-radius:10px;padding:10px 12px;font:inherit;background:#fff;color:var(--ink)}.checkout-fields input:focus{outline:3px solid #087f7820;border-color:var(--teal)}.checkout-consent{display:flex;gap:10px;align-items:flex-start;margin:18px 0;font-size:.88rem;color:var(--muted)}.checkout-consent input{margin-top:5px;accent-color:var(--teal)}.secure-note{display:flex;gap:10px;padding:13px 14px;background:#edf7f4;border:1px solid #d5eae4;border-radius:12px;color:#285b52;font-size:.88rem;margin:18px 0}.order-summary{position:sticky;top:18px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:25px}.summary-line{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.summary-total{font-weight:850;font-size:1.1rem;border:0;padding-top:18px}.summary-product{font-weight:800;font-size:1.2rem}.mode-pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;background:#fff4d9;color:#775313;font-size:.76rem;font-weight:800}.mode-pill.live{background:#e5f6ee;color:#17633d}.checkout-actions{display:grid;gap:10px}.checkout-actions .btn{width:100%;min-height:48px;cursor:pointer}.checkout-actions .btn:disabled{opacity:.6;cursor:wait}.checkout-error{color:#9b2c2c;font-size:.88rem;min-height:1.4em}.checkout-legal{font-size:.78rem;color:var(--muted);margin-top:14px}@media(max-width:760px){.checkout-shell{grid-template-columns:1fr}.order-summary{position:static}.checkout-fields{grid-template-columns:1fr}.checkout-fields label.full{grid-column:auto}}
 </style>
 </head><body>
 <header><div class="wrap nav"><a class="brand" href="index.html" aria-label="SkillPath home"><img class="brand-logo" src="assets/skillpath-logo.webp" alt="SkillPath — Pathway to Growth &amp; Learning"></a><a class="btn secondary" href="index.html">← Back to SkillPath</a></div></header>
 <main><section class="intro wrap"><div class="eyebrow">Membership plans</div><h1>Choose how you want to grow.</h1><p>Start with the free learning guide, then explore the extra support planned for Pro and Max. Every plan is designed to help learners build skills with direction.</p></section>
 <section class="wrap cards">
 <article class="card"><span class="badge">Start here</span><h2>Free</h2><div class="price">LKR 0 <small>/ forever</small></div><p>For curious learners beginning their technology journey.</p><ul><li>Starter skill assessment</li><li>Basic skill-gap suggestions</li><li>Beginner learning roadmaps</li><li>Software and resource recommendations</li><li>Basic progress tracking</li></ul><span class="status">Available in the current demo</span><a class="btn plan-action" href="index.html#assessment">Start Free →</a></article>
-<article class="card pro"><span class="badge">More guidance · Planned</span><h2>Pro</h2><div class="price">LKR 350 <small>/ month · proposed</small></div><p>For learners who want a more structured path.</p><ul><li>Everything in Free</li><li>Detailed skill assessments</li><li>Personalised learning roadmaps</li><li>AI learning assistant and explanations</li><li>Detailed project recommendations</li><li>Progress history</li></ul><span class="status">Sandbox checkout test only · no real charges</span><button class="btn plan-action sandbox-checkout" type="button" data-plan="pro">Test Pro checkout →</button></article>
-<article class="card"><span class="badge">Advanced learning · Planned</span><h2>Max</h2><div class="price">LKR 750 <small>/ month · proposed</small></div><p>For dedicated learners exploring advanced topics.</p><ul><li>Everything in Pro</li><li>More extensive AI learning support</li><li>Advanced robotics learning paths</li><li>Project planning support</li><li>Progress analytics</li><li>Long-term development roadmap</li><li>Early access to selected features</li></ul><span class="status">Sandbox checkout test only · no real charges</span><button class="btn plan-action sandbox-checkout" type="button" data-plan="max">Test Max checkout →</button></article>
+<article class="card pro"><span class="badge">More guidance · Planned</span><h2>Pro</h2><div class="price">LKR 350 <small>/ month · proposed</small></div><p>For learners who want a more structured path.</p><ul><li>Everything in Free</li><li>Detailed skill assessments</li><li>Personalised learning roadmaps</li><li>AI learning assistant and explanations</li><li>Detailed project recommendations</li><li>Progress history</li></ul><span class="status">Checkout availability depends on PayHere activation</span><button class="btn plan-action sandbox-checkout" type="button" data-plan="pro">Choose Pro →</button></article>
+<article class="card"><span class="badge">Advanced learning · Planned</span><h2>Max</h2><div class="price">LKR 750 <small>/ month · proposed</small></div><p>For dedicated learners exploring advanced topics.</p><ul><li>Everything in Pro</li><li>More extensive AI learning support</li><li>Advanced robotics learning paths</li><li>Project planning support</li><li>Progress analytics</li><li>Long-term development roadmap</li><li>Early access to selected features</li></ul><span class="status">Sandbox checkout test only · no real charges</span><button class="btn plan-action sandbox-checkout" type="button" data-plan="max">Choose Max →</button></article>
 </section>
 <section class="wrap" id="sandbox-checkout" hidden>
-  <div class="note" style="margin-bottom:18px"><strong>Sandbox environment only.</strong> This checkout is for payment integration testing and does not process live payments. Use billing information authorized by the account holder. Never submit real card details in the sandbox or send card details directly to SkillPath.</div>
-  <form id="checkoutForm" class="card" style="max-width:620px;margin:0 auto 32px">
-    <h2 id="checkoutTitle">Checkout test</h2>
-    <p id="checkoutStatus" role="status" aria-live="polite">Sign in with Google and enter billing contact details authorized by the account holder.</p>
-    <label>First name <input name="first_name" autocomplete="given-name" required></label>
-    <label>Last name <input name="last_name" autocomplete="family-name" required></label>
-    <label>Phone <input name="phone" type="tel" autocomplete="tel" required></label>
-    <label>Address <input name="address" autocomplete="street-address" required></label>
-    <label>City <input name="city" autocomplete="address-level2" required></label>
-    <label>Country <input name="country" autocomplete="country-name" value="Sri Lanka" required></label>
-    <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input id="guardianApproval" type="checkbox" required style="width:auto;margin-top:5px">I confirm that the account holder or their parent/guardian has authorized this sandbox test and the billing details.</label>
-    <button class="btn" id="startCheckout" type="submit">Continue to PayHere Sandbox</button>
-    <button class="btn secondary" id="closeCheckout" type="button" style="margin-top:10px">Cancel</button>
-  </form>
+  <div class="checkout-shell">
+    <form id="checkoutForm" class="checkout-panel">
+      <div class="eyebrow">Secure checkout</div>
+      <h2 id="checkoutTitle">Complete your order</h2>
+      <p id="checkoutStatus" class="checkout-muted" role="status" aria-live="polite">Sign in to continue. Payment is processed by PayHere, not by SkillPath.</p>
+      <div class="checkout-fields">
+        <label>First name<input name="first_name" autocomplete="given-name" required maxlength="80"></label>
+        <label>Last name<input name="last_name" autocomplete="family-name" required maxlength="80"></label>
+        <label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
+        <label>Email address<input id="billingEmail" type="email" autocomplete="email" readonly></label>
+        <label class="full">Street address<input name="address" autocomplete="street-address" required maxlength="200"></label>
+        <label>City<input name="city" autocomplete="address-level2" required maxlength="80"></label>
+        <label>Country<input name="country" autocomplete="country-name" value="Sri Lanka" required maxlength="80"></label>
+      </div>
+      <label class="checkout-consent"><input id="guardianApproval" type="checkbox" required><span>I confirm that the account holder and the person responsible for payment have authorized this purchase and the billing details.</span></label>
+      <div class="secure-note"><strong>Secure payment:</strong><span>Card details are entered only on PayHere's hosted checkout. SkillPath does not collect or store card numbers or security codes.</span></div>
+      <div class="checkout-actions">
+        <button class="btn" id="startCheckout" type="submit">Continue to secure payment</button>
+        <button class="btn secondary" id="closeCheckout" type="button">Back to plans</button>
+      </div>
+      <p class="checkout-legal">By continuing, you will be redirected to PayHere. The payment gateway and its terms will govern the transaction.</p>
+      <p class="checkout-error" id="checkoutError" role="alert"></p>
+    </form>
+    <aside class="order-summary">
+      <div class="eyebrow">Order summary</div>
+      <h2 class="summary-product" id="summaryPlan">SkillPath Pro</h2>
+      <p class="checkout-muted">Monthly membership</p>
+      <div class="summary-line"><span>Plan price</span><strong id="summaryPrice">LKR 350.00</strong></div>
+      <div class="summary-line"><span>Billing period</span><span>1 month</span></div>
+      <div class="summary-line summary-total"><span>Due today</span><strong id="summaryTotal">LKR 350.00</strong></div>
+      <p style="margin:18px 0 8px"><span class="mode-pill" id="paymentMode">Sandbox mode</span></p>
+      <p class="checkout-legal" id="modeDescription">Test transactions only. Live payments are not enabled until PayHere approves the merchant account and live credentials are configured.</p>
+    </aside>
+  </div>
 </section>
 <section class="wrap" id="comparison"><h2 class="section-title">Compare the plans</h2><div class="table-wrap"><table><thead><tr><th>Feature</th><th>Free</th><th>Pro</th><th>Max</th></tr></thead><tbody>
 <tr><td>Skill assessment</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
@@ -48,7 +69,7 @@
 <tr><td>Advanced learning paths</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
 <tr><td>Long-term development roadmap</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
 </tbody></table></div>
-<div class="note"><strong>Honest launch note:</strong> SkillPath is an early demo. Pro and Max checkout buttons currently open PayHere Sandbox for supervised technical testing only. No real payments, paid subscriptions, automatic renewals or live upgrades are available. Prices and features remain proposed until the service is ready and guardian-managed merchant arrangements are approved. AI features are not active yet.</div></section>
+<div class="note"><strong>Honest launch note:</strong> SkillPath is an early demo. Pro and Max prices and features are proposed. Live card payments and paid-plan access remain unavailable until PayHere approves the merchant account, the website domain is authorized, and production payment verification is completed. Card details are handled by PayHere hosted checkout. Monthly renewals are not automatic.</div></section>
 <section class="bottom wrap"><h2>Ready to start learning?</h2><p>Try the current free skill check and discover a useful next step.</p><a class="btn" href="index.html#assessment">Start free skill check →</a></section></main>
 <footer><div class="wrap">SkillPath by IVUnionTech · Learn with direction. · <a href="return-policy.html">Return &amp; Refund Policy</a> · <a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a> · <a href="index.html#contact">Contact</a> · <a href="mailto:twinsyncivtechnology92@gmail.com">Email us</a></div></footer>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -70,17 +91,36 @@
   const status = document.getElementById("checkoutStatus");
   const submit = document.getElementById("startCheckout");
   let selectedPlan = "";
+  let gatewayMode = "sandbox";
+  const errorBox = document.getElementById("checkoutError");
   const worker = "https://billowing-meadow-3b70skillpath-payments.ivtwins89.workers.dev";
+  fetch(worker + "/health").then(r => r.json()).then(data => {
+    gatewayMode = data.mode === "live" ? "live" : "sandbox";
+    const pill = document.getElementById("paymentMode");
+    pill.textContent = gatewayMode === "live" ? "Live payment mode" : "Sandbox mode";
+    pill.classList.toggle("live", gatewayMode === "live");
+    document.getElementById("modeDescription").textContent = gatewayMode === "live"
+      ? "Live gateway selected. Transactions are processed by PayHere using the merchant's approved live account."
+      : "Test transactions only. Live card payments remain unavailable until PayHere approval and live credentials are configured.";
+    document.querySelectorAll(".sandbox-checkout").forEach(b => b.textContent = b.dataset.plan === "pro" ? "Choose Pro →" : "Choose Max →");
+  }).catch(() => {
+    document.getElementById("modeDescription").textContent = "Payment gateway status could not be verified. Checkout availability will be checked securely when you continue.";
+  });
 
   document.querySelectorAll(".sandbox-checkout").forEach(button => {
     button.addEventListener("click", () => {
       selectedPlan = button.dataset.plan;
-      document.getElementById("checkoutTitle").textContent =
-        "Test " + selectedPlan.toUpperCase() + " checkout — LKR " + (selectedPlan === "pro" ? "350" : "750");
+      const price = selectedPlan === "pro" ? "350.00" : "750.00";
+      document.getElementById("checkoutTitle").textContent = "Complete your order";
+      document.getElementById("summaryPlan").textContent = "SkillPath " + selectedPlan.toUpperCase();
+      document.getElementById("summaryPrice").textContent = "LKR " + price;
+      document.getElementById("summaryTotal").textContent = "LKR " + price;
+      document.getElementById("billingEmail").value = auth.currentUser?.email || "";
+      errorBox.textContent = "";
       section.hidden = false;
       status.textContent = auth.currentUser
-        ? "Signed in as " + (auth.currentUser.email || "Google account") + ". Complete the approved billing contact details."
-        : "You will be asked to sign in with Google before continuing.";
+        ? "Signed in as " + (auth.currentUser.email || "Google account") + ". Confirm the billing details to continue."
+        : "Sign in with Google to continue to secure payment.";
       section.scrollIntoView({behavior:"smooth", block:"start"});
     });
   });
@@ -99,7 +139,9 @@
       return;
     }
     submit.disabled = true;
-    status.textContent = "Preparing secure Sandbox checkout…";
+    errorBox.textContent = "";
+    submit.disabled = true;
+    status.textContent = "Preparing secure checkout…";
     try {
       let user = auth.currentUser;
       if (!user) {
@@ -128,11 +170,11 @@
         payForm.appendChild(input);
       }
       document.body.appendChild(payForm);
-      status.textContent = "Redirecting to PayHere Sandbox…";
+      status.textContent = "Redirecting to PayHere secure checkout…";
       payForm.submit();
     } catch (error) {
       console.error("SkillPath Sandbox checkout:", error);
-      status.textContent = error.message || "Something went wrong. Please try again.";
+      errorBox.textContent = error.message || "Something went wrong. Please try again.";
       submit.disabled = false;
     }
   });
