@@ -242,6 +242,28 @@ async function checkout(request, env, origin) {
     }
   }, 200, origin);
 }
+async function applyPaidSubscription(env, order, orderId, paymentId) {
+  const uid = String(order.uid || "");
+  const currentDoc = await fsGet(env, "subscriptions", uid);
+  const current = currentDoc ? decodeDoc(currentDoc) : null;
+  const orderCreated = Date.parse(order.createdAt || "");
+  if (current?.paymentOrderId && current.paymentOrderId !== orderId) {
+    const previousOrderDoc = await fsGet(env, "paymentOrders", String(current.paymentOrderId));
+    const previousOrder = previousOrderDoc ? decodeDoc(previousOrderDoc) : null;
+    const previousCreated = Date.parse(previousOrder?.createdAt || current.updatedAt || "");
+    if (Number.isFinite(orderCreated) && Number.isFinite(previousCreated) && previousCreated > orderCreated) return false;
+  }
+  const paidAt = Date.parse(order.notifiedAt || new Date().toISOString());
+  const currentExpiry = Date.parse(current?.expiresAt || "");
+  const baseTime = Number.isFinite(currentExpiry) && currentExpiry > paidAt ? currentExpiry : paidAt;
+  const expiresAt = new Date(baseTime + 30 * 86400000).toISOString();
+  await fsUpsert(env, "subscriptions", uid, {
+    plan: String(order.plan), status: "active", amount: Number(order.amount),
+    currency: CURRENCY, paymentOrderId: orderId, paymentId,
+    expiresAt, updatedAt: new Date().toISOString(), renewal: "manual"
+  });
+  return true;
+}
 async function notify(request, env) {
   const form = await request.formData();
   const p = Object.fromEntries(form.entries());
@@ -277,21 +299,8 @@ async function notify(request, env) {
   if (order.status === "paid" && statusCode === "2") {
     // Recover safely if the order was marked paid but the subscription write failed.
     // Never let a duplicate callback for an older order overwrite a newer membership.
-    const currentSubDoc = await fsGet(env, "subscriptions", String(order.uid));
-    const currentSub = currentSubDoc ? decodeDoc(currentSubDoc) : null;
-    if (currentSub && currentSub.paymentOrderId && currentSub.paymentOrderId !== orderId) {
-      return new Response("Already processed; newer subscription retained", {status:200});
-    }
-    const paidAt = Date.parse(order.notifiedAt || order.createdAt || new Date().toISOString());
-    const recoveredExpiry = new Date(paidAt + 30 * 86400000).toISOString();
-    const existingExpiry = currentSub && Date.parse(currentSub.expiresAt || "") > paidAt
-      ? currentSub.expiresAt : recoveredExpiry;
-    await fsUpsert(env, "subscriptions", String(order.uid), {
-      plan: String(order.plan), status: "active", amount: Number(order.amount),
-      currency: CURRENCY, paymentOrderId: orderId, paymentId: String(order.paymentId || paymentId),
-      expiresAt: existingExpiry, updatedAt: new Date().toISOString(), renewal: "manual"
-    });
-    return new Response("Already processed", {status:200});
+    const applied = await applyPaidSubscription(env, order, orderId, String(order.paymentId || paymentId));
+    return new Response(applied ? "Already processed" : "Older payment callback ignored", {status:200});
   }
   if (order.status === "paid" && statusCode !== "-3") {
     return new Response("Paid order state retained", {status:200});
@@ -314,11 +323,7 @@ async function notify(request, env) {
             updatedAt: new Date().toISOString(), renewal: "manual"
           });
         } else if (latest.status === "paid" && statusCode === "2") {
-          await fsUpsert(env, "subscriptions", String(latest.uid), {
-            plan: String(latest.plan), status: "active", amount: Number(latest.amount),
-            currency: CURRENCY, paymentOrderId: orderId, paymentId: String(latest.paymentId || paymentId),
-            updatedAt: new Date().toISOString(), renewal: "manual"
-          });
+          await applyPaidSubscription(env, latest, orderId, String(latest.paymentId || paymentId));
         }
       }
       return new Response("Notification already processed", {status:200});
@@ -326,12 +331,7 @@ async function notify(request, env) {
     throw e;
   }
   if (nextStatus === "paid") {
-    await fsUpsert(env, "subscriptions", String(order.uid), {
-      plan: String(order.plan), status: "active", amount: Number(order.amount),
-      currency: CURRENCY, paymentOrderId: orderId, paymentId,
-      expiresAt: new Date(Date.now() + 30 * 86400000).toISOString(),
-      updatedAt: new Date().toISOString(), renewal: "manual"
-    });
+    await applyPaidSubscription(env, order, orderId, paymentId);
   } else if (nextStatus === "chargeback") {
     await fsUpsert(env, "subscriptions", String(order.uid), {
       plan: String(order.plan), status: "suspended", amount: Number(order.amount),
