@@ -7,6 +7,55 @@ const FIREBASE_PROJECT_ID = "skillpath-b2a8c";
 const ALLOWED_ORIGIN = "https://twinsync-92.github.io";
 const MAX_MESSAGE_LENGTH = 30000;
 
+const PLAN_POLICY = Object.freeze({
+  free: { tayaDaily: 0 }, pro: { tayaDaily: 30 }, max: { tayaDaily: 100 }
+});
+let serviceToken = null, serviceTokenExpiry = 0;
+function b64url(bytes) { let s=""; for(const b of bytes)s+=String.fromCharCode(b); return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"); }
+function pemBytes(pem) { const clean=pem.replace(/\\n/g,"\n").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,""); const raw=atob(clean); return Uint8Array.from(raw,c=>c.charCodeAt(0)); }
+async function googleAccessToken(env) {
+  if(serviceToken && Date.now()<serviceTokenExpiry-60000)return serviceToken;
+  if(!env.GOOGLE_SERVICE_ACCOUNT_EMAIL||!env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY)throw new Error("Membership service is not configured");
+  const now=Math.floor(Date.now()/1000), enc=s=>b64url(new TextEncoder().encode(s));
+  const unsigned=enc(JSON.stringify({alg:"RS256",typ:"JWT"}))+"."+enc(JSON.stringify({iss:env.GOOGLE_SERVICE_ACCOUNT_EMAIL,scope:"https://www.googleapis.com/auth/datastore",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600}));
+  const key=await crypto.subtle.importKey("pkcs8",pemBytes(env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+  const sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
+  const assertion=unsigned+"."+b64url(new Uint8Array(sig));
+  const res=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion})});
+  const data=await res.json();if(!res.ok||!data.access_token)throw new Error("Membership service authentication failed");
+  serviceToken=data.access_token;serviceTokenExpiry=Date.now()+Number(data.expires_in||3600)*1000;return serviceToken;
+}
+function decodeFsDoc(doc){const out={};for(const [k,v] of Object.entries(doc?.fields||{})){if("stringValue"in v)out[k]=v.stringValue;else if("integerValue"in v)out[k]=Number(v.integerValue);else if("timestampValue"in v)out[k]=v.timestampValue;}return out;}
+function fsEncode(v){return typeof v==="number"?{integerValue:String(v)}:{stringValue:String(v)};}
+async function fsGet(env,collection,id){
+ const token=await googleAccessToken(env),url="https://firestore.googleapis.com/v1/projects/"+FIREBASE_PROJECT_ID+"/databases/(default)/documents/"+collection+"/"+encodeURIComponent(id);
+ const res=await fetch(url,{headers:{authorization:"Bearer "+token}});if(res.status===404)return null;if(!res.ok)throw new Error("Membership data unavailable");return res.json();
+}
+async function reserveDailyUsage(env,uid,limit){
+ const day=new Date().toISOString().slice(0,10),docId=uid+"_"+day,token=await googleAccessToken(env);
+ const base="https://firestore.googleapis.com/v1/projects/"+FIREBASE_PROJECT_ID+"/databases/(default)/documents/usage/"+encodeURIComponent(docId);
+ for(let attempt=0;attempt<5;attempt++){
+  const res=await fetch(base,{headers:{authorization:"Bearer "+token}});
+  let doc=null;if(res.status===404)doc=null;else if(res.ok)doc=await res.json();else throw new Error("Usage counter read failed");
+  const data=decodeFsDoc(doc),used=Number(data.tayaMessages||0);
+  if(used>=limit)return {allowed:false,used,limit,remaining:0,day};
+  const fields={uid:fsEncode(uid),day:fsEncode(day),tayaMessages:fsEncode(used+1),updatedAt:fsEncode(new Date().toISOString())};
+  const write={update:{name:"projects/"+FIREBASE_PROJECT_ID+"/databases/(default)/documents/usage/"+docId,fields},updateMask:{fieldPaths:Object.keys(fields)},currentDocument:doc?{updateTime:doc.updateTime}:{exists:false}};
+  const commit=await fetch("https://firestore.googleapis.com/v1/projects/"+FIREBASE_PROJECT_ID+"/databases/(default)/documents:commit",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({writes:[write]})});
+  if(commit.ok)return {allowed:true,used:used+1,limit,remaining:limit-used-1,day};
+  if(commit.status!==409&&commit.status!==400)throw new Error("Usage counter update failed");
+ }
+ throw new Error("Usage counter is busy; retry the request");
+}
+async function getMembership(env,uid){
+ const doc=await fsGet(env,"subscriptions",uid),sub=decodeFsDoc(doc);
+ if(sub.status==="active"&&sub.expiresAt&&Date.parse(sub.expiresAt)>Date.now()){
+  const plan=String(sub.plan||"").toLowerCase();if(PLAN_POLICY[plan]&&plan!=="free")return {plan,expiresAt:sub.expiresAt,limit:PLAN_POLICY[plan].tayaDaily};
+ }
+ return {plan:"free",expiresAt:null,limit:0};
+}
+
+
 const json = (data, status = 200, origin = ALLOWED_ORIGIN) =>
   new Response(JSON.stringify(data), {
     status,
@@ -105,7 +154,7 @@ export default {
     }
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "TAYA-SkillPath", mode: env.GEMINI_API_KEY ? "configured" : "needs_configuration" });
+      return json({ ok: true, service: "TAYA-SkillPath", mode: env.GEMINI_API_KEY ? "configured" : "needs_configuration", membershipConfigured: Boolean(env.GOOGLE_SERVICE_ACCOUNT_EMAIL && env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY) });
     }
     if (url.pathname !== "/api/chat" || request.method !== "POST") {
       return json({ error: "Not found" }, 404);
@@ -115,7 +164,7 @@ export default {
     const match = auth.match(/^Bearer\s+(\S+)$/i);
     if (!match) return json({ error: "Sign in to use TAYA." }, 401);
     try {
-      await verifySkillPathToken(match[1]);
+      var authenticatedUid = await verifySkillPathToken(match[1]);
     } catch {
       return json({ error: "Your sign-in has expired. Please sign in again." }, 401);
     }
@@ -124,6 +173,15 @@ export default {
     if (typeof body.message !== "string" || !body.message.trim() || body.message.length > MAX_MESSAGE_LENGTH) {
       return json({ error: "Enter a message up to 30,000 characters." }, 400);
     }
+
+    let membership;
+    try { membership = await getMembership(env, authenticatedUid); }
+    catch (error) { console.error("TAYA_MEMBERSHIP_LOOKUP", error.message); return json({ error: "Membership status is temporarily unavailable. No AI request was sent." }, 503); }
+    if (membership.plan === "free") return json({ error: "TAYA is included with Pro and Max memberships. Free learning access remains available.", code: "PLAN_REQUIRED", plan: "free", upgradeUrl: "https://twinsync-92.github.io/-skillpath/plans.html" }, 403);
+    let quota;
+    try { quota = await reserveDailyUsage(env, authenticatedUid, membership.limit); }
+    catch (error) { console.error("TAYA_USAGE_RESERVATION", error.message); return json({ error: "Your usage limit could not be verified. No AI request was sent." }, 503); }
+    if (!quota.allowed) return json({ error: "Today's TAYA message limit has been reached.", code: "USAGE_LIMIT", plan: membership.plan, usage: quota }, 429);
     const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
     if (history.some(item => !item || !["user", "model"].includes(item.role) || typeof item.text !== "string" || item.text.length > 12000)) {
       return json({ error: "Conversation history is invalid." }, 400);
@@ -184,7 +242,7 @@ export default {
       const result = await response.json();
       const answer = result.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
       if (!answer) return json({ error: "TAYA returned an empty response. Please try again." }, 502);
-      return json({ ok: true, answer, provider: "gemini", service: "TAYA-SkillPath" });
+      return json({ ok: true, answer, provider: "gemini", service: "TAYA-SkillPath", plan: membership.plan, usage: quota });
     } catch (error) {
       console.error("TAYA_SKILLPATH_FAILURE", error instanceof Error ? error.name : "UnknownError");
       return json({ error: "TAYA is temporarily unavailable." }, 503);
