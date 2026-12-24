@@ -20,7 +20,7 @@ SkillPath is an IVUnionTech learning platform for robotics, electronics and prog
 - Five practical project guides: Wi-Fi rover, obstacle-avoiding rover, plant monitor, line-following rover and ESP32 desktop buddy.
 - Google sign-in through Firebase Authentication.
 - Lesson progress stored separately for guest mode and each signed-in account. Firestore synchronization is implemented in the site code, but it depends on publishing the matching Firestore rules and completing an authenticated cloud-sync test.
-- Skill-check results are stored separately for guest mode and each signed-in account in that browser. Skill-check results are not currently synced to Firestore or between devices.
+- Skill-check results are stored separately for guest mode and each signed-in account in that browser. Skill-check results are not currently synced to Firestore or between devices. The dashboard now reads the signed-in user's Firestore subscription record and displays backend-recorded membership state; this requires the matching Firestore read rule and deployed payment Worker.
 - TAYA chat interface in the Learning Centre. Its Cloudflare Worker source is in `cloudflare/taya-skillpath/`; authenticated Gemini chat still requires a successful live end-to-end test.
 
 ## Plans and payment status
@@ -40,7 +40,7 @@ Every push to `main` runs checks for required files, HTML structure, internal li
 1. **Firebase:** publish `firestore.rules` in the Firebase Console for project `skillpath-b2a8c`, then test progress synchronization while signed in.
 2. **TAYA:** deploy `cloudflare/taya-skillpath/worker.js` to the existing isolated Worker `black-sun-33dctaya-skillpath`, then test a signed-in chat request and an unsigned rejection.
 3. **PayHere:** deploy `cloudflare/skillpath-payments-worker.js` to the existing SkillPath payments Worker and run a complete Sandbox checkout/callback test. Keep Live mode disabled until the merchant account is approved and the responsible account holder has configured live credentials.
-4. **Branding:** add the approved SkillPath logo and favicon assets when supplied.
+4. **Branding:** verify the supplied SkillPath logo across pages and add/verify favicon assets.
 
 These steps require access to Firebase Console, Cloudflare and PayHere; GitHub commits alone cannot complete them.
 
