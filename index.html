@@ -141,7 +141,32 @@ auth.onAuthStateChanged(user => {
     if (saved) {
       try { const data = JSON.parse(saved); snapshot.textContent = "Last skill check: " + data.track + " · Suggested level: " + data.level + ". Saved on this device."; snapshot.style.display = "block"; }
       catch (_) { snapshot.style.display = "none"; }
+    } else {
+      snapshot.style.display = "none";
     }
+    // Restore the signed-in learner's latest assessment on any device.
+    firebase.firestore().collection("assessmentResults").doc(user.uid).get()
+      .then(doc => {
+        if (auth.currentUser?.uid !== user.uid || !doc.exists) return;
+        const data = doc.data() || {};
+        const validTracks = ["Robotics", "Electronics", "Electrical fundamentals"];
+        const validLevels = ["Beginner", "Developing", "Intermediate"];
+        if (!validTracks.includes(data.track) || !validLevels.includes(data.level)) return;
+        const remoteSnapshot = {
+          track: data.track,
+          level: data.level,
+          updatedAt: data.updatedAt && data.updatedAt.toDate
+            ? data.updatedAt.toDate().toISOString()
+            : new Date().toISOString()
+        };
+        localStorage.setItem("skillpathLastSnapshot_" + user.uid, JSON.stringify(remoteSnapshot));
+        snapshot.textContent = "Last skill check: " + data.track + " · Suggested level: " + data.level + ". Synced from your account.";
+        snapshot.style.display = "block";
+      })
+      .catch(error => {
+        console.error("SkillPath assessment restore:", error);
+        // Keep the local snapshot visible if cloud access is unavailable.
+      });
   } else {
     signInButton.hidden = false;
     signOutButton.hidden = true;
