@@ -372,12 +372,23 @@ export default {
           }
         };
         if (url.searchParams.get("verify") === "1") {
+          let tokenOk = false;
+          let stage = "service_account_token";
           try {
+            await serviceAccessToken(env);
+            tokenOk = true;
+            stage = "firestore_read";
             await fsGet(env, "paymentOrders", "__skillpath_readonly_health_probe__");
             result.runtime = { serviceAccountToken:true, firestoreRead:true };
           } catch (e) {
-            console.error("Health verification failed:", e.message);
-            result.runtime = { serviceAccountToken:false, firestoreRead:false };
+            const safeMessage = String(e?.message || "Runtime verification failed").slice(0,240);
+            console.error("Health verification failed at", stage, safeMessage);
+            result.runtime = {
+              serviceAccountToken:tokenOk,
+              firestoreRead:false,
+              failedStage:stage,
+              diagnostic:safeMessage
+            };
           }
         }
         return json(result,200,origin);
