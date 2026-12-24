@@ -378,7 +378,7 @@ export default {
             await serviceAccessToken(env);
             tokenOk = true;
             stage = "firestore_read";
-            await fsGet(env, "paymentOrders", "__skillpath_readonly_health_probe__");
+            await fsGet(env, "paymentOrders", "skillpath-health-probe-readonly");
             result.runtime = { serviceAccountToken:true, firestoreRead:true };
           } catch (e) {
             const safeMessage = String(e?.message || "Runtime verification failed").slice(0,240);
