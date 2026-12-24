@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Your SkillPath learner dashboard"><meta name="theme-color" content="#087f78"><title>My Dashboard — SkillPath</title>
 <style>
-:root{--ink:#17252b;--muted:#607178;--teal:#087f78;--mint:#e7f5f1;--line:#dce7e4;--paper:#f7faf9}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--teal);text-decoration:none}.wrap{width:min(960px,92%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}.nav{height:68px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:850;font-size:1.2rem;color:var(--ink)}.brand span{color:var(--teal)}main{padding:42px 0}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin:16px 0}.muted{color:var(--muted)}button,.button{display:inline-block;border:0;border-radius:10px;background:var(--teal);color:white;padding:11px 16px;font-weight:700;cursor:pointer}.secondary{background:white;color:var(--teal);border:1px solid var(--line)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:var(--mint);border-radius:13px;padding:16px}.stat strong{display:block;font-size:1.6rem}.bar{height:10px;background:#eaf0ee;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:0}.notice{background:#fff8e8;border:1px solid #f3e2b7;border-radius:12px;padding:14px;color:#66532a}@media(max-width:600px){.stats{grid-template-columns:1fr}.nav{gap:10px}}
+:root{--ink:#17252b;--muted:#607178;--teal:#087f78;--mint:#e7f5f1;--line:#dce7e4;--paper:#f7faf9}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--teal);text-decoration:none}.wrap{width:min(960px,92%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}.nav{height:68px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:850;font-size:1.2rem;color:var(--ink)}.brand span{color:var(--teal)}main{padding:42px 0}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin:16px 0}.muted{color:var(--muted)}button,.button{display:inline-block;border:0;border-radius:10px;background:var(--teal);color:white;padding:11px 16px;font-weight:700;cursor:pointer}.secondary{background:white;color:var(--teal);border:1px solid var(--line)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:var(--mint);border-radius:13px;padding:16px}.stat strong{display:block;font-size:1.6rem}.bar{height:10px;background:#eaf0ee;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:0}.notice{background:#eef6f4;border:1px solid #d5e8e2;border-radius:12px;padding:14px;color:#355b53}.membership-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.membership-metric{background:#f3f8f6;border:1px solid var(--line);border-radius:12px;padding:14px}.membership-metric span{display:block;color:var(--muted);font-size:.86rem}.membership-metric strong{display:block;font-size:1.15rem;overflow-wrap:anywhere}.quota-track{height:9px;background:#eaf0ee;border-radius:9px;overflow:hidden;margin:8px 0}.quota-track i{display:block;height:100%;background:var(--teal);width:0}@media(max-width:600px){.membership-grid{grid-template-columns:1fr}}@media(max-width:600px){.stats{grid-template-columns:1fr}.nav{gap:10px}}
 
 /* Official SkillPath identity */
 .brand{display:inline-flex;align-items:center;flex-shrink:0;text-decoration:none;line-height:1}
@@ -12,9 +12,9 @@
 <main class="wrap"><div class="eyebrow" style="color:var(--teal);font-weight:800;letter-spacing:.12em">LEARNER SPACE</div><h1>My dashboard</h1><p class="muted">A simple overview of your SkillPath learning activity on this browser.</p>
 <section class="card" id="account"><h2>Account</h2><p id="accountText" class="muted">Checking sign-in status…</p><button id="signin">Sign in with Google</button> <button id="signout" class="secondary" hidden>Sign out</button></section>
 <section class="card"><h2>Learning progress</h2><div class="stats"><div class="stat"><strong id="done">0</strong>Lessons completed</div><div class="stat"><strong id="percent">0%</strong>Overall progress</div><div class="stat"><strong id="quiz">3</strong>Courses available</div></div><p id="progressText" class="muted">Your saved learning progress will appear here.</p><p id="syncNote" class="muted" role="status" aria-live="polite">Checking account sync…</p><div class="bar"><i id="bar"></i></div><p style="margin-top:20px"><a class="button" href="learn.html">Continue learning</a></p></section>
-<section class="card" id="membershipCard"><h2>Membership</h2><p id="membershipStatus" class="muted" role="status" aria-live="polite">Checking membership status…</p><div id="membershipDetails" class="muted"></div><a class="button secondary" href="plans.html">View plans</a></section>
+<section class="card" id="membershipCard"><h2>Membership &amp; TAYA usage</h2><p id="membershipStatus" class="muted" role="status" aria-live="polite">Checking membership status…</p><div class="membership-grid"><div class="membership-metric"><span>Current plan</span><strong id="memberPlan">Checking…</strong></div><div class="membership-metric"><span>Membership expiry</span><strong id="memberExpiry">—</strong></div><div class="membership-metric"><span>TAYA messages used today (UTC)</span><strong id="tayaUsed">—</strong></div><div class="membership-metric"><span>TAYA messages remaining</span><strong id="tayaRemaining">—</strong></div></div><div class="quota-track" aria-label="Daily TAYA usage"><i id="quotaBar"></i></div><p id="membershipDetails" class="muted">Membership information will appear here.</p><a class="button" href="plans.html">Compare plans / Upgrade</a></section>
 <section class="card"><h2>Skill check</h2><p id="assessment" class="muted">No saved skill-check result found on this browser.</p><a class="button secondary" href="index.html#assessment">Take skill check</a></section>
-<div class="notice">Lesson progress is stored in this browser and, when Firebase access rules are published and cloud sync succeeds, synchronized to your signed-in account. Skill-check results remain stored locally on this device. Pro and Max remain proposed plans, not active paid subscriptions.</div>
+<div class="notice">Membership status and TAYA usage are read from your signed-in Firebase account. Daily TAYA limits reset at 00:00 UTC. A membership is considered active only when its status is active and its recorded expiry is in the future. Skill-check results remain stored locally on this device.</div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
@@ -41,58 +41,42 @@ auth.onAuthStateChanged(async user=>{
  signin.hidden=!!user;signout.hidden=!user;
  const progressKey=user?"skillpathLearningProgressV1_"+user.uid:"skillpathLearningProgressV1_guest";
  const local=readLocalProgress(progressKey);
+ const setText=(id,value)=>{document.getElementById(id).textContent=value;};
+ const setQuota=(used,limit)=>{setText("tayaUsed",used+" / "+limit);setText("tayaRemaining",Math.max(0,limit-used)+" messages");document.getElementById("quotaBar").style.width=Math.min(100,limit?used/limit*100:0)+"%";};
  if(!user){
-  renderProgress(local," on this browser");
-  note.textContent="Guest progress is stored separately on this browser. Sign in to sync your account progress.";
-  document.getElementById("membershipStatus").textContent="No signed-in account";
-  document.getElementById("membershipDetails").textContent="Free learning access is available without a paid membership.";
-  return;
+  renderProgress(local," on this browser");note.textContent="Guest progress is stored separately on this browser. Sign in to sync your account progress.";
+  setText("membershipStatus","No signed-in account");setText("memberPlan","Free");setText("memberExpiry","Not applicable");setText("tayaUsed","—");setText("tayaRemaining","No TAYA access");
+  setText("membershipDetails","Free learning guides remain available without a paid membership. Sign in to view account membership details.");document.getElementById("quotaBar").style.width="0%";return;
  }
- note.textContent="Loading your account progress…";
+ note.textContent="Loading your account progress…";const uid=user.uid;
  try{
-  const membershipSnap=await db.collection("subscriptions").doc(user.uid).get();
-  if(auth.currentUser?.uid!==user.uid)return;
-  const membership=membershipSnap.exists?membershipSnap.data():null;
-  const membershipStatus=document.getElementById("membershipStatus");
-  const membershipDetails=document.getElementById("membershipDetails");
-  if(membership && membership.status==="active" && membership.expiresAt && Date.parse(membership.expiresAt)>Date.now()){
-   membershipStatus.textContent=(membership.plan||"Paid").toUpperCase()+" membership · Active";
-   membershipDetails.textContent="Payment verified. Amount: LKR "+Number(membership.amount||0).toFixed(2)+". Access until: "+new Date(membership.expiresAt).toLocaleDateString()+". Renewal: manual.";
-   const dailyLimit=membership.plan==="max"?100:30;
-   const utcDay=new Date().toISOString().slice(0,10);
-   try{const usageSnap=await db.collection("usage").doc(user.uid+"_"+utcDay).get();if(auth.currentUser?.uid!==user.uid)return;const used=usageSnap.exists?Number(usageSnap.data().tayaMessages||0):0;membershipDetails.textContent+=" TAYA today: "+used+" / "+dailyLimit+" messages (UTC).";}catch(usageError){console.warn("Usage display unavailable",usageError);}
-  }else if(membership && membership.status==="suspended"){
-   membershipStatus.textContent="Membership suspended";
-   membershipDetails.textContent="The latest payment status requires review. Contact SkillPath support for assistance.";
+  const membershipSnap=await db.collection("subscriptions").doc(uid).get();if(auth.currentUser?.uid!==uid)return;
+  const m=membershipSnap.exists?membershipSnap.data():null,status=String(m?.status||"").toLowerCase(),plan=String(m?.plan||"").toLowerCase(),expiry=m?.expiresAt?Date.parse(m.expiresAt):NaN;
+  const validPlan=plan==="pro"||plan==="max",active=status==="active"&&validPlan&&Number.isFinite(expiry)&&expiry>Date.now();
+  setText("memberPlan",active?plan.toUpperCase():"Free");setText("memberExpiry",active?new Date(expiry).toLocaleString():"—");
+  if(active){
+   const limit=plan==="max"?100:30;setText("membershipStatus",plan.toUpperCase()+" membership · Active");
+   try{
+    const day=new Date().toISOString().slice(0,10),u=await db.collection("usage").doc(uid+"_"+day).get();if(auth.currentUser?.uid!==uid)return;
+    const raw=u.exists?Number(u.data().tayaMessages||0):0;if(!Number.isFinite(raw)||raw<0)throw new Error("Invalid usage counter");
+    const used=Math.min(Math.floor(raw),limit);setQuota(used,limit);
+    setText("membershipDetails","Active "+plan.toUpperCase()+" membership. "+(limit-used)+" of "+limit+" TAYA messages remaining today (UTC). Usage resets at 00:00 UTC. Renewal: manual.");
+   }catch(e){console.warn("Usage display unavailable",e);setText("tayaUsed","Unavailable");setText("tayaRemaining","Unavailable");setText("membershipDetails","Membership is active, but today's usage counter could not be loaded. TAYA access is still enforced by the server.");document.getElementById("quotaBar").style.width="0%";}
+  }else if(status==="suspended"||status==="chargeback"){
+   setText("membershipStatus","Membership suspended");setText("memberPlan",validPlan?plan.toUpperCase():"—");setText("membershipDetails","This membership is suspended and does not grant TAYA access. Contact SkillPath support if you believe this is an error.");setText("tayaUsed","—");setText("tayaRemaining","Access suspended");
+  }else if(status==="active"&&validPlan&&Number.isFinite(expiry)&&expiry<=Date.now()){
+   setText("membershipStatus","Membership expired");setText("memberPlan",plan.toUpperCase());setText("memberExpiry",new Date(expiry).toLocaleString());setText("membershipDetails","Your "+plan.toUpperCase()+" membership has expired. TAYA access is unavailable until a new membership is verified.");setText("tayaUsed","—");setText("tayaRemaining","Access expired");
   }else{
-   membershipStatus.textContent="No active paid membership";
-   membershipDetails.textContent="Your account currently has Free access. Paid access is granted only after a verified PayHere payment.";
+   setText("membershipStatus","Free learning access");setText("memberPlan","Free");setText("memberExpiry","Not applicable");setText("membershipDetails","No active paid membership is recorded for this account. Free learning guides remain available; TAYA requires an active Pro or Max membership.");setText("tayaUsed","—");setText("tayaRemaining","No TAYA access");
   }
- }catch(membershipError){
-  console.error(membershipError);
-  document.getElementById("membershipStatus").textContent="Membership status could not be loaded.";
-  document.getElementById("membershipDetails").textContent="Refresh the dashboard later. No payment status is assumed.";
- }
+ }catch(e){console.error(e);setText("membershipStatus","Membership status could not be loaded.");setText("memberPlan","Unavailable");setText("memberExpiry","Unavailable");setText("tayaUsed","Unavailable");setText("tayaRemaining","Unavailable");setText("membershipDetails","Refresh later. The dashboard will not assume a paid membership when account data cannot be verified.");}
  try{
-  const snap=await db.collection("learningProfiles").doc(user.uid).get();
-  if(auth.currentUser?.uid!==user.uid)return;
-  const remote=snap.exists?(snap.data().progress||{}):{};
-  const merged=Object.fromEntries([...new Set([...Object.keys(remote),...Object.keys(local)])].map(k=>[k,remote[k]===true||local[k]===true]));
-  localStorage.setItem(progressKey,JSON.stringify(merged));
-  renderProgress(merged,"");
-  try{
-   await db.collection("learningProfiles").doc(user.uid).set({progress:merged,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-   note.textContent="Account progress loaded. New lesson completions sync from the Learning Centre.";
-  }catch(writeError){
-   console.error(writeError);
-   note.textContent="Account progress loaded locally, but cloud sync could not be updated.";
-  }
- }catch(error){
-  console.error(error);
-  if(auth.currentUser?.uid!==user.uid)return;
-  renderProgress(local," on this device");
-  note.textContent="Cloud progress could not be loaded. This account's local progress is still shown.";
- }
+  const snap=await db.collection("learningProfiles").doc(uid).get();if(auth.currentUser?.uid!==uid)return;
+  const remote=snap.exists?(snap.data().progress||{}):{},merged=Object.fromEntries([...new Set([...Object.keys(remote),...Object.keys(local)])].map(k=>[k,remote[k]===true||local[k]===true]));
+  localStorage.setItem(progressKey,JSON.stringify(merged));renderProgress(merged,"");
+  try{await db.collection("learningProfiles").doc(uid).set({progress:merged,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});note.textContent="Account progress loaded. New lesson completions sync from the Learning Centre.";}
+  catch(e){console.error(e);note.textContent="Account progress loaded locally, but cloud sync could not be updated.";}
+ }catch(e){console.error(e);if(auth.currentUser?.uid!==uid)return;renderProgress(local," on this device");note.textContent="Cloud progress could not be loaded. This account's local progress is still shown.";}
 });
 try{const uid=auth.currentUser?.uid;const a=JSON.parse(localStorage.getItem("skillpathLastSnapshot_"+(uid||"guest"))||"null");if(a)document.getElementById("assessment").textContent="Last result: "+a.track+" · Suggested level: "+a.level+" (saved on this browser)."}catch(e){}
 </script></body></html>
