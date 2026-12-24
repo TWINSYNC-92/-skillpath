@@ -275,10 +275,21 @@ async function notify(request, env) {
     return new Response("Chargeback state retained", {status:200});
   }
   if (order.status === "paid" && statusCode === "2") {
+    // Recover safely if the order was marked paid but the subscription write failed.
+    // Never let a duplicate callback for an older order overwrite a newer membership.
+    const currentSubDoc = await fsGet(env, "subscriptions", String(order.uid));
+    const currentSub = currentSubDoc ? decodeDoc(currentSubDoc) : null;
+    if (currentSub && currentSub.paymentOrderId && currentSub.paymentOrderId !== orderId) {
+      return new Response("Already processed; newer subscription retained", {status:200});
+    }
+    const paidAt = Date.parse(order.notifiedAt || order.createdAt || new Date().toISOString());
+    const recoveredExpiry = new Date(paidAt + 30 * 86400000).toISOString();
+    const existingExpiry = currentSub && Date.parse(currentSub.expiresAt || "") > paidAt
+      ? currentSub.expiresAt : recoveredExpiry;
     await fsUpsert(env, "subscriptions", String(order.uid), {
       plan: String(order.plan), status: "active", amount: Number(order.amount),
       currency: CURRENCY, paymentOrderId: orderId, paymentId: String(order.paymentId || paymentId),
-      updatedAt: new Date().toISOString(), renewal: "manual"
+      expiresAt: existingExpiry, updatedAt: new Date().toISOString(), renewal: "manual"
     });
     return new Response("Already processed", {status:200});
   }
