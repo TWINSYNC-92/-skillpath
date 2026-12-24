@@ -1,0 +1,7 @@
+name = "billowing-meadow-3b70skillpath-payments"
+main = "./cloudflare/skillpath-payments-worker.js"
+compatibility_date = "2026-12-24"
+workers_dev = true
+
+[vars]
+PAYHERE_MODE = "sandbox"
