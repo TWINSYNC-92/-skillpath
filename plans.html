@@ -149,6 +149,7 @@
         const result = await auth.signInWithPopup(provider);
         user = result.user;
       }
+      document.getElementById("billingEmail").value = user.email || "";
       const idToken = await user.getIdToken(true);
       const customer = Object.fromEntries(new FormData(form).entries());
       delete customer.guardianApproval;
