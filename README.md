@@ -55,3 +55,4 @@ These steps require access to Firebase Console, Cloudflare and PayHere; GitHub c
 ## Contact
 
 twinsyncivtechnology92@gmail.com
+\n\n## Membership limits\n\nTAYA access is enforced server-side by the isolated Worker. Free: no TAYA requests; Pro: 30 message reservations per UTC day; Max: 100 per UTC day. Usage records are stored in Firestore under `usage/{uid_YYYY-MM-DD}`; each learner can read only their own usage and all client writes are denied. The TAYA Worker reads the subscription record directly and requires an active status and a future `expiresAt`. The first successful PayHere callback grants 30 days; renewals are manual. Deploy the updated Worker and Firestore rules before treating these controls as active.\n
