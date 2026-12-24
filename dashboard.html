@@ -55,9 +55,9 @@ auth.onAuthStateChanged(async user=>{
   const membership=membershipSnap.exists?membershipSnap.data():null;
   const membershipStatus=document.getElementById("membershipStatus");
   const membershipDetails=document.getElementById("membershipDetails");
-  if(membership && membership.status==="active"){
+  if(membership && membership.status==="active" && membership.expiresAt && Date.parse(membership.expiresAt)>Date.now()){
    membershipStatus.textContent=(membership.plan||"Paid").toUpperCase()+" membership · Active";
-   membershipDetails.textContent="Payment verified. Amount: LKR "+Number(membership.amount||0).toFixed(2)+". Renewal: manual; renew through SkillPath when required.";
+   membershipDetails.textContent="Payment verified. Amount: LKR "+Number(membership.amount||0).toFixed(2)+". Access until: "+new Date(membership.expiresAt).toLocaleDateString()+". Renewal: manual.";
   }else if(membership && membership.status==="suspended"){
    membershipStatus.textContent="Membership suspended";
    membershipDetails.textContent="The latest payment status requires review. Contact SkillPath support for assistance.";
