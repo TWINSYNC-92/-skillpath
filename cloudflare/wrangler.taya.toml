@@ -1,4 +1,4 @@
 name = "black-sun-33dctaya-skillpath"
-main = "./cloudflare/taya-skillpath/worker.js"
+main = "./taya-skillpath/worker.js"
 compatibility_date = "2026-12-24"
 workers_dev = true
