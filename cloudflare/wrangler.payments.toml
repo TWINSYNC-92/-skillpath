@@ -5,3 +5,6 @@ workers_dev = true
 
 [vars]
 PAYHERE_MODE = "sandbox"
+FIREBASE_PROJECT_ID = "skillpath-b2a8c"
+FIREBASE_API_KEY = "AIzaSyAiAcnNh1Supz1k0rH7nqCgxnHdDlI_ROk"
+GOOGLE_SERVICE_ACCOUNT_EMAIL = "firebase-adminsdk-fbsvc@skillpath-b2a8c.iam.gserviceaccount.com"
