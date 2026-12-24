@@ -47,6 +47,25 @@ async function reserveDailyUsage(env,uid,limit){
  }
  throw new Error("Usage counter is busy; retry the request");
 }
+
+async function releaseDailyUsage(env,uid,day){
+ const token=await googleAccessToken(env),docId=uid+"_"+day;
+ const url="https://firestore.googleapis.com/v1/projects/"+FIREBASE_PROJECT_ID+"/databases/(default)/documents/usage/"+encodeURIComponent(docId);
+ for(let attempt=0;attempt<5;attempt++){
+  const res=await fetch(url,{headers:{authorization:"Bearer "+token}});
+  if(res.status===404)return true;
+  if(!res.ok)throw new Error("Usage refund read failed");
+  const doc=await res.json(),data=decodeFsDoc(doc);
+  if(data.uid!==uid||data.day!==day||Number(data.tayaMessages||0)<=0)return true;
+  const fields={uid:fsEncode(uid),day:fsEncode(day),tayaMessages:fsEncode(Number(data.tayaMessages)-1),updatedAt:fsEncode(new Date().toISOString())};
+  const write={update:{name:"projects/"+FIREBASE_PROJECT_ID+"/databases/(default)/documents/usage/"+docId,fields},updateMask:{fieldPaths:Object.keys(fields)},currentDocument:{updateTime:doc.updateTime}};
+  const commit=await fetch("https://firestore.googleapis.com/v1/projects/"+FIREBASE_PROJECT_ID+"/databases/(default)/documents:commit",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({writes:[write]})});
+  if(commit.ok)return true;
+  if(commit.status!==409&&commit.status!==400)throw new Error("Usage refund update failed");
+ }
+ throw new Error("Usage refund could not be completed");
+}
+
 async function getMembership(env,uid){
  const doc=await fsGet(env,"subscriptions",uid),sub=decodeFsDoc(doc);
  if(sub.status==="active"&&sub.expiresAt&&Date.parse(sub.expiresAt)>Date.now()){
@@ -233,6 +252,8 @@ export default {
           providerCode,
           providerMessage
         }));
+        try { await releaseDailyUsage(env, authenticatedUid, quota.day); }
+        catch (refundError) { console.error("TAYA_USAGE_REFUND", refundError.message); }
         return json({
           error: "Gemini could not complete the request.",
           providerStatus: response.status,
@@ -241,9 +262,15 @@ export default {
       }
       const result = await response.json();
       const answer = result.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-      if (!answer) return json({ error: "TAYA returned an empty response. Please try again." }, 502);
+      if (!answer) {
+        try { await releaseDailyUsage(env, authenticatedUid, quota.day); }
+        catch (refundError) { console.error("TAYA_USAGE_REFUND", refundError.message); }
+        return json({ error: "TAYA returned an empty response. Please try again." }, 502);
+      }
       return json({ ok: true, answer, provider: "gemini", service: "TAYA-SkillPath", plan: membership.plan, usage: quota });
     } catch (error) {
+      try { await releaseDailyUsage(env, authenticatedUid, quota.day); }
+      catch (refundError) { console.error("TAYA_USAGE_REFUND", refundError.message); }
       console.error("TAYA_SKILLPATH_FAILURE", error instanceof Error ? error.name : "UnknownError");
       return json({ error: "TAYA is temporarily unavailable." }, 503);
     }
