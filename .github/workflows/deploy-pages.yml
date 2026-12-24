@@ -17,12 +17,18 @@ jobs:
           node-version: 22
       - name: Validate all website pages and internal links
         run: python scripts/validate_site.py
+      - name: Validate plan quotas and Firestore access boundaries
+        run: python scripts/validate_plan_policy.py
       - name: Validate backend JavaScript
         run: |
           node --check --input-type=module < cloudflare/taya-skillpath/worker.js
           node --check --input-type=module < cloudflare/skillpath-payments-worker.js
           node --check functions/index.js
           echo "TAYA, payment Worker and Firebase Functions passed syntax validation."
+      - name: Validate Cloudflare Worker deployment configurations
+        run: |
+          npx --yes wrangler@4 deploy --dry-run --config cloudflare/wrangler.taya.toml
+          npx --yes wrangler@4 deploy --dry-run --config cloudflare/wrangler.payments.toml
       - name: Validate inline browser JavaScript
         run: |
           python - <<'PY'
