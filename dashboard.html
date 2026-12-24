@@ -12,6 +12,7 @@
 <main class="wrap"><div class="eyebrow" style="color:var(--teal);font-weight:800;letter-spacing:.12em">LEARNER SPACE</div><h1>My dashboard</h1><p class="muted">A simple overview of your SkillPath learning activity on this browser.</p>
 <section class="card" id="account"><h2>Account</h2><p id="accountText" class="muted">Checking sign-in status…</p><button id="signin">Sign in with Google</button> <button id="signout" class="secondary" hidden>Sign out</button></section>
 <section class="card"><h2>Learning progress</h2><div class="stats"><div class="stat"><strong id="done">0</strong>Lessons completed</div><div class="stat"><strong id="percent">0%</strong>Overall progress</div><div class="stat"><strong id="quiz">3</strong>Courses available</div></div><p id="progressText" class="muted">Your saved learning progress will appear here.</p><p id="syncNote" class="muted" role="status" aria-live="polite">Checking account sync…</p><div class="bar"><i id="bar"></i></div><p style="margin-top:20px"><a class="button" href="learn.html">Continue learning</a></p></section>
+<section class="card" id="membershipCard"><h2>Membership</h2><p id="membershipStatus" class="muted" role="status" aria-live="polite">Checking membership status…</p><div id="membershipDetails" class="muted"></div><a class="button secondary" href="plans.html">View plans</a></section>
 <section class="card"><h2>Skill check</h2><p id="assessment" class="muted">No saved skill-check result found on this browser.</p><a class="button secondary" href="index.html#assessment">Take skill check</a></section>
 <div class="notice">Lesson progress is stored in this browser and, when Firebase access rules are published and cloud sync succeeds, synchronized to your signed-in account. Skill-check results remain stored locally on this device. Pro and Max remain proposed plans, not active paid subscriptions.</div>
 </main>
@@ -40,8 +41,35 @@ auth.onAuthStateChanged(async user=>{
  signin.hidden=!!user;signout.hidden=!user;
  const progressKey=user?"skillpathLearningProgressV1_"+user.uid:"skillpathLearningProgressV1_guest";
  const local=readLocalProgress(progressKey);
- if(!user){renderProgress(local," on this browser");note.textContent="Guest progress is stored separately on this browser. Sign in to sync your account progress.";return}
+ if(!user){
+  renderProgress(local," on this browser");
+  note.textContent="Guest progress is stored separately on this browser. Sign in to sync your account progress.";
+  document.getElementById("membershipStatus").textContent="No signed-in account";
+  document.getElementById("membershipDetails").textContent="Free learning access is available without a paid membership.";
+  return;
+ }
  note.textContent="Loading your account progress…";
+ try{
+  const membershipSnap=await db.collection("subscriptions").doc(user.uid).get();
+  if(auth.currentUser?.uid!==user.uid)return;
+  const membership=membershipSnap.exists?membershipSnap.data():null;
+  const membershipStatus=document.getElementById("membershipStatus");
+  const membershipDetails=document.getElementById("membershipDetails");
+  if(membership && membership.status==="active"){
+   membershipStatus.textContent=(membership.plan||"Paid").toUpperCase()+" membership · Active";
+   membershipDetails.textContent="Payment verified. Amount: LKR "+Number(membership.amount||0).toFixed(2)+". Renewal: manual; renew through SkillPath when required.";
+  }else if(membership && membership.status==="suspended"){
+   membershipStatus.textContent="Membership suspended";
+   membershipDetails.textContent="The latest payment status requires review. Contact SkillPath support for assistance.";
+  }else{
+   membershipStatus.textContent="No active paid membership";
+   membershipDetails.textContent="Your account currently has Free access. Paid access is granted only after a verified PayHere payment.";
+  }
+ }catch(membershipError){
+  console.error(membershipError);
+  document.getElementById("membershipStatus").textContent="Membership status could not be loaded.";
+  document.getElementById("membershipDetails").textContent="Refresh the dashboard later. No payment status is assumed.";
+ }
  try{
   const snap=await db.collection("learningProfiles").doc(user.uid).get();
   if(auth.currentUser?.uid!==user.uid)return;
