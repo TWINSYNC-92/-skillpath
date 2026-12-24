@@ -15,6 +15,11 @@
 .checkout-shell{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.85fr);gap:22px;align-items:start;margin:10px auto 42px;max-width:980px}.checkout-panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 14px 36px #173d3510}.checkout-panel h2{margin:0 0 7px;font-size:1.45rem}.checkout-muted{color:var(--muted);margin:0 0 20px}.checkout-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.checkout-fields label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;font-weight:650}.checkout-fields label.full{grid-column:1/-1}.checkout-fields input{width:100%;min-height:46px;border:1px solid #cfdcd8;border-radius:10px;padding:10px 12px;font:inherit;background:#fff;color:var(--ink)}.checkout-fields input:focus{outline:3px solid #087f7820;border-color:var(--teal)}.checkout-consent{display:flex;gap:10px;align-items:flex-start;margin:18px 0;font-size:.88rem;color:var(--muted)}.checkout-consent input{margin-top:5px;accent-color:var(--teal)}.secure-note{display:flex;gap:10px;padding:13px 14px;background:#edf7f4;border:1px solid #d5eae4;border-radius:12px;color:#285b52;font-size:.88rem;margin:18px 0}.order-summary{position:sticky;top:18px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:25px}.summary-line{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.summary-total{font-weight:850;font-size:1.1rem;border:0;padding-top:18px}.summary-product{font-weight:800;font-size:1.2rem}.mode-pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;background:#fff4d9;color:#775313;font-size:.76rem;font-weight:800}.mode-pill.live{background:#e5f6ee;color:#17633d}.checkout-actions{display:grid;gap:10px}.checkout-actions .btn{width:100%;min-height:48px;cursor:pointer}.checkout-actions .btn:disabled{opacity:.6;cursor:wait}.checkout-error{color:#9b2c2c;font-size:.88rem;min-height:1.4em}.checkout-legal{font-size:.78rem;color:var(--muted);margin-top:14px}@media(max-width:760px){.checkout-shell{grid-template-columns:1fr}.order-summary{position:static}.checkout-fields{grid-template-columns:1fr}.checkout-fields label.full{grid-column:auto}}
 
 .payment-methods{margin:18px 0 8px}.payment-methods h3{font-size:.92rem;margin:0 0 5px;color:var(--ink)}.payment-methods p{font-size:.8rem;color:var(--muted);margin:0 0 12px}.payment-logos{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.payment-logo{height:42px;min-width:76px;padding:8px 12px;border:1px solid #dce5e2;border-radius:9px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;letter-spacing:-.04em;color:#263a45;box-shadow:0 2px 5px #152b2610}.payment-logo.visa{color:#1a3e8a;font-style:italic}.payment-logo.mastercard{color:#d94735}.payment-logo.amex{color:#1767a5;font-size:.83rem}.payment-logo.discover{color:#263a45}.payment-logo.wallet{font-size:.83rem;font-weight:800;letter-spacing:0}.payment-disclaimer{font-size:.76rem;color:var(--muted);margin-top:10px}.gateway-label{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#28645b;background:#eaf6f2;border-radius:999px;padding:5px 9px;margin-bottom:8px}
+.payment-option{appearance:none;min-height:46px;min-width:104px;padding:9px 13px;border:1px solid #cbd8d4;border-radius:10px;background:#fff;color:#263a45;font:800 .9rem/1.2 inherit;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.payment-option.visa{color:#1a3e8a;font-style:italic}.payment-option.mastercard{color:#d94735}.payment-option.amex{color:#1767a5;font-size:.76rem}.payment-option.discover{color:#263a45}.payment-option.wallet{font-size:.85rem}
+.payment-option[aria-pressed="true"]{border:2px solid var(--teal);background:var(--mint);box-shadow:0 0 0 3px #087f7818}
+.payment-option:focus-visible{outline:3px solid #087f7840;outline-offset:2px}
+.payment-disclaimer{font-size:.76rem;color:var(--muted);margin-top:10px}
 </style>
 </head><body>
 <header><div class="wrap nav"><a class="brand" href="index.html" aria-label="SkillPath home"><img class="brand-logo" src="assets/skillpath-logo.webp" alt="SkillPath — Pathway to Growth &amp; Learning"></a><a class="btn secondary" href="index.html">← Back to SkillPath</a></div></header>
@@ -41,11 +46,23 @@
       </div>
       <label class="checkout-consent"><input id="guardianApproval" type="checkbox" required><span>I confirm that the account holder and the person responsible for payment have authorized this purchase and the billing details.</span></label>
       <div class="secure-note"><strong>Secure payment:</strong><span>Card details are entered only on PayHere's hosted checkout. SkillPath does not collect or store card numbers or security codes.</span></div>
-      <div class="payment-methods" aria-label="PayHere payment information">
+      <div class="payment-methods" aria-label="Choose a payment method">
         <span class="gateway-label">PayHere secure gateway</span>
-        <h3>Available payment methods</h3>
-        <p>PayHere will show the payment methods enabled for this merchant on its secure checkout page after you continue.</p>
-        <p class="payment-disclaimer">Depending on merchant configuration and availability, PayHere lists Visa, Mastercard, American Express, Discover, Diners Club, HelaPay and supported Sri Lankan bank and mobile-wallet options. SkillPath does not provide separate payment buttons or store card details.</p>
+        <h3>Choose your payment method</h3>
+        <p>Select a method to continue. PayHere securely processes the payment; SkillPath never collects card numbers or security codes.</p>
+        <div class="payment-logos" role="group" aria-label="Payment methods">
+          <button class="payment-option visa" type="button" data-payment-method="visa" aria-pressed="false">VISA</button>
+          <button class="payment-option mastercard" type="button" data-payment-method="mastercard" aria-pressed="false">Mastercard</button>
+          <button class="payment-option amex" type="button" data-payment-method="amex" aria-pressed="false">AMERICAN EXPRESS</button>
+          <button class="payment-option discover" type="button" data-payment-method="discover" aria-pressed="false">DISCOVER</button>
+          <button class="payment-option wallet" type="button" data-payment-method="helapay" aria-pressed="false">HelaPay</button>
+          <button class="payment-option wallet" type="button" data-payment-method="frimi" aria-pressed="false">FriMi</button>
+          <button class="payment-option wallet" type="button" data-payment-method="genie" aria-pressed="false">Genie</button>
+          <button class="payment-option wallet" type="button" data-payment-method="ipay" aria-pressed="false">iPay</button>
+          <button class="payment-option wallet" type="button" data-payment-method="qplus" aria-pressed="false">Q+</button>
+          <button class="payment-option wallet" type="button" data-payment-method="sampath_vishwa" aria-pressed="false">Sampath Vishwa</button>
+        </div>
+        <p id="paymentMethodHint" class="payment-disclaimer" role="status" aria-live="polite">Choose one method. Visa, Mastercard, American Express, HelaPay, FriMi and Q+ can be passed to PayHere's direct-selection parameter. For Discover, Genie, iPay and Sampath Vishwa, PayHere's hosted page will open and you can select the method there if it is enabled for this merchant.</p>
       </div>
       <div class="checkout-actions">
         <button class="btn" id="startCheckout" type="submit">Continue to secure payment</button>
@@ -99,6 +116,7 @@
   const status = document.getElementById("checkoutStatus");
   const submit = document.getElementById("startCheckout");
   let selectedPlan = "";
+  let selectedPaymentMethod = "";
   let gatewayMode = "sandbox";
   const errorBox = document.getElementById("checkoutError");
   const worker = "https://billowing-meadow-3b70skillpath-payments.ivtwins89.workers.dev";
@@ -125,11 +143,32 @@
       document.getElementById("summaryTotal").textContent = "LKR " + price;
       document.getElementById("billingEmail").value = auth.currentUser?.email || "";
       errorBox.textContent = "";
+      selectedPaymentMethod = "";
+      document.querySelectorAll(".payment-option").forEach(option => option.setAttribute("aria-pressed","false"));
+      document.getElementById("paymentMethodHint").textContent = "Choose one method. Visa, Mastercard, American Express, HelaPay, FriMi and Q+ can be passed to PayHere's direct-selection parameter. For Discover, Genie, iPay and Sampath Vishwa, PayHere's hosted page will open and you can select the method there if it is enabled for this merchant.";
       section.hidden = false;
       status.textContent = auth.currentUser
         ? "Signed in as " + (auth.currentUser.email || "Google account") + ". Confirm the billing details to continue."
         : "Sign in with Google to continue to secure payment.";
       section.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  });
+
+  document.querySelectorAll(".payment-option").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedPaymentMethod = button.dataset.paymentMethod;
+      document.querySelectorAll(".payment-option").forEach(option => {
+        option.setAttribute("aria-pressed", String(option === button));
+      });
+      const direct = ["visa","mastercard","amex","helapay","frimi","qplus"].includes(selectedPaymentMethod);
+      const labels = {
+        visa:"Visa", mastercard:"Mastercard", amex:"American Express", discover:"Discover",
+        helapay:"HelaPay", frimi:"FriMi", genie:"Genie", ipay:"iPay", qplus:"Q+", sampath_vishwa:"Sampath Vishwa"
+      };
+      document.getElementById("paymentMethodHint").textContent = direct
+        ? labels[selectedPaymentMethod] + " selected. SkillPath will pass this selection to PayHere's documented direct-selection parameter. The option must still be enabled for this merchant."
+        : labels[selectedPaymentMethod] + " selected. PayHere's Checkout API does not document a direct-selection value for this method, so the secure PayHere page will open for you to select it there if enabled for this merchant.";
+      errorBox.textContent = "";
     });
   });
 
@@ -142,6 +181,10 @@
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (!selectedPlan) return;
+    if (!selectedPaymentMethod) {
+      status.textContent = "Choose a payment method before continuing.";
+      return;
+    }
     if (!document.getElementById("guardianApproval").checked) {
       status.textContent = "Authorization from the account holder or their parent/guardian is required before this Sandbox test can continue.";
       return;
@@ -164,7 +207,7 @@
       const response = await fetch(worker + "/api/checkout", {
         method: "POST",
         headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({idToken, plan:selectedPlan, customer})
+        body: JSON.stringify({idToken, plan:selectedPlan, customer, paymentMethod:selectedPaymentMethod})
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Checkout could not be created.");
