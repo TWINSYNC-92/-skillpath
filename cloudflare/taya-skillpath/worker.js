@@ -178,14 +178,14 @@ export default {
     try { membership = await getMembership(env, authenticatedUid); }
     catch (error) { console.error("TAYA_MEMBERSHIP_LOOKUP", error.message); return json({ error: "Membership status is temporarily unavailable. No AI request was sent." }, 503); }
     if (membership.plan === "free") return json({ error: "TAYA is included with Pro and Max memberships. Free learning access remains available.", code: "PLAN_REQUIRED", plan: "free", upgradeUrl: "https://twinsync-92.github.io/-skillpath/plans.html" }, 403);
-    let quota;
-    try { quota = await reserveDailyUsage(env, authenticatedUid, membership.limit); }
-    catch (error) { console.error("TAYA_USAGE_RESERVATION", error.message); return json({ error: "Your usage limit could not be verified. No AI request was sent." }, 503); }
-    if (!quota.allowed) return json({ error: "Today's TAYA message limit has been reached.", code: "USAGE_LIMIT", plan: membership.plan, usage: quota }, 429);
     const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
     if (history.some(item => !item || !["user", "model"].includes(item.role) || typeof item.text !== "string" || item.text.length > 12000)) {
       return json({ error: "Conversation history is invalid." }, 400);
     }
+    let quota;
+    try { quota = await reserveDailyUsage(env, authenticatedUid, membership.limit); }
+    catch (error) { console.error("TAYA_USAGE_RESERVATION", error.message); return json({ error: "Your usage limit could not be verified. No AI request was sent." }, 503); }
+    if (!quota.allowed) return json({ error: "Today's TAYA message limit has been reached.", code: "USAGE_LIMIT", plan: membership.plan, usage: quota }, 429);
     const learningContext = body.learningContext && typeof body.learningContext === "object" ? body.learningContext : null;
     const contextFields = learningContext
       ? ["course", "lesson", "courseDescription"].map(key => typeof learningContext[key] === "string" ? learningContext[key].slice(0, 300) : "")
