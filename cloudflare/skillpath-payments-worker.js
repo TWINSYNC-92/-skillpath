@@ -318,6 +318,7 @@ async function notify(request, env) {
     await fsUpsert(env, "subscriptions", String(order.uid), {
       plan: String(order.plan), status: "active", amount: Number(order.amount),
       currency: CURRENCY, paymentOrderId: orderId, paymentId,
+      expiresAt: new Date(Date.now() + 30 * 86400000).toISOString(),
       updatedAt: new Date().toISOString(), renewal: "manual"
     });
   } else if (nextStatus === "chargeback") {
