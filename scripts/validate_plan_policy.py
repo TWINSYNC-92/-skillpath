@@ -4,6 +4,7 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 worker = (root / "cloudflare/taya-skillpath/worker.js").read_text(encoding="utf-8")
+payments = (root / "cloudflare/skillpath-payments-worker.js").read_text(encoding="utf-8")
 plans = (root / "plans.html").read_text(encoding="utf-8")
 rules = (root / "firestore.rules").read_text(encoding="utf-8")
 readme = (root / "README.md").read_text(encoding="utf-8")
