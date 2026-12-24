@@ -57,7 +57,7 @@ auth.onAuthStateChanged(async user=>{
   const membershipDetails=document.getElementById("membershipDetails");
   if(membership && membership.status==="active" && membership.expiresAt && Date.parse(membership.expiresAt)>Date.now()){
    membershipStatus.textContent=(membership.plan||"Paid").toUpperCase()+" membership · Active";
-   membershipDetails.textContent="Payment verified. Amount: LKR "+Number(membership.amount||0).toFixed(2)+". Access until: "+new Date(membership.expiresAt).toLocaleDateString()+". Renewal: manual.";
+   membershipDetails.textContent="Payment verified. Amount: LKR "+Number(membership.amount||0).toFixed(2)+". Access until: "+new Date(membership.expiresAt).toLocaleDateString()+". Renewal: manual.";\n   const dailyLimit=membership.plan==="max"?100:30;\n   const utcDay=new Date().toISOString().slice(0,10);\n   try{const usageSnap=await db.collection("usage").doc(user.uid+"_"+utcDay).get();if(auth.currentUser?.uid!==user.uid)return;const used=usageSnap.exists?Number(usageSnap.data().tayaMessages||0):0;membershipDetails.textContent+=" TAYA today: "+used+" / "+dailyLimit+" messages (UTC).";}catch(usageError){console.warn("Usage display unavailable",usageError);}
   }else if(membership && membership.status==="suspended"){
    membershipStatus.textContent="Membership suspended";
    membershipDetails.textContent="The latest payment status requires review. Contact SkillPath support for assistance.";
