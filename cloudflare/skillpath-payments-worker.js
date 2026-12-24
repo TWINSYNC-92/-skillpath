@@ -264,6 +264,22 @@ async function applyPaidSubscription(env, order, orderId, paymentId) {
   });
   return true;
 }
+async function applyChargebackSuspension(env, order, orderId, paymentId) {
+  const uid = String(order.uid || "");
+  const currentDoc = await fsGet(env, "subscriptions", uid);
+  if (!currentDoc) return false;
+  const current = decodeDoc(currentDoc);
+  // A chargeback only suspends the membership created by that exact payment.
+  // Never let an old callback suspend a newer or unrelated membership.
+  if (String(current.paymentOrderId || "") !== orderId) return false;
+  await fsUpsert(env, "subscriptions", uid, {
+    plan: String(order.plan), status: "suspended", amount: Number(order.amount),
+    currency: CURRENCY, paymentOrderId: orderId,
+    paymentId: String(paymentId || order.paymentId || ""),
+    updatedAt: new Date().toISOString(), renewal: "manual"
+  });
+  return true;
+}
 async function notify(request, env) {
   const form = await request.formData();
   const p = Object.fromEntries(form.entries());
@@ -289,11 +305,7 @@ async function notify(request, env) {
   const statusCode = String(p.status_code);
   const paymentId = String(p.payment_id || "");
   if (order.status === "chargeback") {
-    await fsUpsert(env, "subscriptions", String(order.uid), {
-      plan: String(order.plan), status: "suspended", amount: Number(order.amount),
-      currency: CURRENCY, paymentOrderId: orderId, paymentId: String(order.paymentId || paymentId),
-      updatedAt: new Date().toISOString(), renewal: "manual"
-    });
+    await applyChargebackSuspension(env, order, orderId, paymentId);
     return new Response("Chargeback state retained", {status:200});
   }
   if (order.status === "paid" && statusCode === "2") {
@@ -317,11 +329,7 @@ async function notify(request, env) {
       if (latestDoc) {
         const latest = decodeDoc(latestDoc);
         if (latest.status === "chargeback") {
-          await fsUpsert(env, "subscriptions", String(latest.uid), {
-            plan: String(latest.plan), status: "suspended", amount: Number(latest.amount),
-            currency: CURRENCY, paymentOrderId: orderId, paymentId: String(latest.paymentId || paymentId),
-            updatedAt: new Date().toISOString(), renewal: "manual"
-          });
+          await applyChargebackSuspension(env, latest, orderId, paymentId);
         } else if (latest.status === "paid" && statusCode === "2") {
           await applyPaidSubscription(env, latest, orderId, String(latest.paymentId || paymentId));
         }
@@ -333,11 +341,7 @@ async function notify(request, env) {
   if (nextStatus === "paid") {
     await applyPaidSubscription(env, order, orderId, paymentId);
   } else if (nextStatus === "chargeback") {
-    await fsUpsert(env, "subscriptions", String(order.uid), {
-      plan: String(order.plan), status: "suspended", amount: Number(order.amount),
-      currency: CURRENCY, paymentOrderId: orderId, paymentId,
-      updatedAt: new Date().toISOString(), renewal: "manual"
-    });
+    await applyChargebackSuspension(env, order, orderId, paymentId);
   }
   return new Response("OK", {status:200});
 }
